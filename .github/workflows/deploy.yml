@@ -282,6 +282,33 @@ jobs:
           private-key: ${{ secrets.PRIVATE_KEY }}
           dep: deploy dev
 
+      # The dev branch currently serves Spark's public hostname. The SSH deploy
+      # hostname is not the public application URL; leave the main job alone.
+      - name: Verify the public Spark release
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          expected=$(cat VERSION.txt)
+          sha=$(git rev-parse --verify HEAD)
+          if [[ ! "$expected" =~ ^[a-zA-Z0-9_.@+-]+\+${sha:0:6}$ ]]; then
+            echo "::error::The local deploy version is missing or does not match this workflow checkout."
+            exit 1
+          fi
+
+          for attempt in {1..8}; do
+            if observed=$(curl --fail --silent --show-error --connect-timeout 4 --max-time 8 \
+              --proto '=https' -H 'Cache-Control: no-cache' -H 'Pragma: no-cache' \
+              "https://spark.cronx.co/VERSION.txt?verify=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${attempt}") \
+              && [[ "$observed" == "$expected" ]]; then
+              echo "Verified the public Spark release for ${sha:0:6}."
+              exit 0
+            fi
+            if [[ "$attempt" -lt 8 ]]; then sleep 5; fi
+          done
+
+          echo "::error::The public Spark endpoint did not serve the exact deployed version for ${sha:0:6}."
+          exit 1
+
       # Expose the deployed release identifier for the Sentry release job.
       # Dev does NOT commit the version back to the branch (prod does).
       - name: Get version
