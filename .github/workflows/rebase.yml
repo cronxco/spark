@@ -33,7 +33,7 @@ jobs:
           PR_HEAD=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.label')
           test -n "$PR_HEAD"
           echo "head=$PR_HEAD" >> "$GITHUB_OUTPUT"
-      - uses: peter-evans/rebase@e4945786f7ca41fe6e101cead4395f5489593943 # v4
+      - uses: peter-evans/rebase@d6f70ba4beda4faa44e582a974ec3b7b40713951 # v4
         id: rebase
         with:
           head: ${{ steps.requested-pr.outputs.head }}
