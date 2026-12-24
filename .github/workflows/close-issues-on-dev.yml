@@ -43,8 +43,11 @@ jobs:
 
       - name: Extract issue numbers from commit messages
         id: extract
+        env:
+          # Commit messages are untrusted text, so never expand them inside the script.
+          MESSAGES: ${{ steps.commits.outputs.messages }}
         run: |
-          issues=$(echo "${{ steps.commits.outputs.messages }}" | grep -Eio '(fixes|closes|resolves)[[:space:]]+#([0-9]+)' | grep -Eo '[0-9]+' | sort -u || true)
+          issues=$(printf '%s\n' "$MESSAGES" | grep -Eio '(fixes|closes|resolves)[[:space:]]+#([0-9]+)' | grep -Eo '[0-9]+' | sort -u | xargs || true)
           echo "issues=$issues" >> "$GITHUB_OUTPUT"
 
       - name: Close dev-labelled issues

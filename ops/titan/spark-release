@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+#
+# The only command the Spark deploy account may run as root on Titan.
+#
+# The deploy key lives in GitHub, so it must not be able to control the host.
+# Docker access is host access, so the account gets this fixed list of
+# operations instead of `sudo docker`. Everything here runs inside the existing
+# Spark containers. Do not add an operation that passes caller-supplied options,
+# container names, or commands through to Docker.
+#
+# Installed as root by setup-deploy-user.sh. Deploys do not update it: run the
+# setup script again after changing this file.
+
+set -euo pipefail
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+readonly ROOT=/var/www/spark
+
+die() {
+    echo "spark-release: $1" >&2
+    exit 64
+}
+
+expect_args() {
+    [[ $1 -eq $2 ]] || die "wrong number of arguments"
+}
+
+require_release() {
+    [[ $1 =~ ^[1-9][0-9]{0,9}$ ]] || die "invalid release: expected a number"
+}
+
+in_release() {
+    local release=$1
+    shift
+    docker exec spark sh -c 'cd "$1" && shift && exec "$@"' sh "$ROOT/releases/$release" "$@" </dev/null
+}
+
+[[ $# -ge 1 ]] || die "missing operation"
+operation=$1
+shift
+
+case "$operation" in
+    composer-auth)
+        # Reads "<username> <password>" from standard input.
+        expect_args $# 1
+        require_release "$1"
+        read -r username password || [[ -n ${password:-} ]] || die "missing Composer credentials"
+        [[ -n $password ]] || die "missing Composer credentials"
+        in_release "$1" composer config http-basic.wire-elements-pro.composer.sh "$username" "$password"
+        ;;
+    composer-install)
+        expect_args $# 1
+        require_release "$1"
+        in_release "$1" composer install --verbose --prefer-dist --no-progress --no-interaction --no-dev --optimize-autoloader
+        ;;
+    trust-repo)
+        expect_args $# 0
+        docker exec spark git config --global --add safe.directory "$ROOT/.dep/repo" </dev/null
+        ;;
+    artisan)
+        expect_args $# 2
+        require_release "$1"
+        case "$2" in
+            storage:link | view:cache | config:cache) in_release "$1" php artisan "$2" ;;
+            migrate) in_release "$1" php artisan migrate --force ;;
+            *) die "artisan command not allowed" ;;
+        esac
+        ;;
+    npm-install)
+        expect_args $# 1
+        require_release "$1"
+        in_release "$1" npm install
+        in_release "$1" npm install --no-save lightningcss-linux-x64-musl @tailwindcss/oxide-linux-x64-musl @rollup/rollup-linux-x64-musl
+        ;;
+    npm-build)
+        # Arguments: release, Sentry organisation, Sentry project, Sentry release.
+        # Reads the Sentry token from standard input.
+        expect_args $# 4
+        require_release "$1"
+        for value in "$2" "$3" "$4"; do
+            [[ $value =~ ^[A-Za-z0-9@._+,\ -]*$ ]] || die "invalid Sentry value"
+        done
+        read -r SENTRY_AUTH_TOKEN || true
+        export SENTRY_AUTH_TOKEN
+        docker exec -e SENTRY_AUTH_TOKEN -e "SENTRY_ORG=$2" -e "SENTRY_PROJECT=$3" -e "SENTRY_RELEASE=$4" \
+            spark sh -c 'cd "$1" && exec npm run build' sh "$ROOT/releases/$1" </dev/null
+        ;;
+    restart-scheduler)
+        expect_args $# 0
+        docker restart spark-scheduler
+        ;;
+    reload-octane)
+        expect_args $# 0
+        docker exec spark php "$ROOT/current/artisan" octane:reload </dev/null || docker restart spark
+        ;;
+    restart-horizon)
+        expect_args $# 0
+        docker exec spark-horizon php "$ROOT/current/artisan" horizon:terminate </dev/null
+        ;;
+    restart-reverb)
+        expect_args $# 0
+        docker restart spark-reverb
+        ;;
+    remove-release)
+        # Containers write root-owned files into releases. Remove them from inside
+        # the container so a crafted path can never reach the host's files.
+        expect_args $# 1
+        require_release "$1"
+        docker exec spark sh -c '
+            target="$1/releases/$2"
+            if [ "$(readlink -f "$1/current")" = "$(readlink -f "$target")" ]; then
+                echo "spark-release: refusing to remove the current release" >&2
+                exit 64
+            fi
+            rm -rf -- "$target"
+        ' sh "$ROOT" "$1" </dev/null
+        ;;
+    *)
+        die "operation not allowed"
+        ;;
+esac

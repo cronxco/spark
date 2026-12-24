@@ -12,9 +12,10 @@ concurrency:
 
 jobs:
   duster:
+    # Anyone can comment on a public repository, so only people with a role here can start a run.
     if: |
       github.event_name != 'issue_comment' ||
-      (github.event.issue.pull_request && (contains(github.event.comment.body, '/test') || contains(github.event.comment.body, '/run-tests')))
+      (github.event.issue.pull_request && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) && (contains(github.event.comment.body, '/test') || contains(github.event.comment.body, '/run-tests')))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -33,6 +34,13 @@ jobs:
         if: github.event_name == 'issue_comment'
         uses: xt0rted/pull-request-comment-branch@e8b8daa837e8ea7331c0003c9c316a64c6d8b0b1 # v3
         id: comment-branch
+
+      # Comment runs can read secrets, and pull requests from forks run code nobody here has merged.
+      - name: Refuse pull requests from forks
+        if: github.event_name == 'issue_comment' && steps.comment-branch.outputs.head_repo != github.repository
+        run: |
+          echo "::error::Comment-triggered tests do not run on pull requests from forks."
+          exit 1
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
