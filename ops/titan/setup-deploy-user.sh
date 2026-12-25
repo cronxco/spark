@@ -22,7 +22,7 @@ die() {
     exit 1
 }
 
-# Only the directories Deployer writes to. The shared .env and storage keep their owners.
+# Only the directories Deployer writes to. The shared storage keeps its owner.
 give_releases_to() {
     chown -h "$1" "$DEPLOY_PATH" "$DEPLOY_PATH/releases"
     chown -hR "$1" "$DEPLOY_PATH/.dep"
@@ -86,8 +86,7 @@ switch_owner() {
     previous_owner=$(stat -c %U "$DEPLOY_PATH")
     give_releases_to "$DEPLOY_USER"
 
-    if ! runuser -u "$DEPLOY_USER" -- test -f "$DEPLOY_PATH/shared/.env" ||
-        ! runuser -u "$DEPLOY_USER" -- test -d "$DEPLOY_PATH/shared/storage/logs"; then
+    if ! runuser -u "$DEPLOY_USER" -- test -d "$DEPLOY_PATH/shared/storage/logs"; then
         give_releases_to "$previous_owner"
         die "$DEPLOY_USER cannot reach $DEPLOY_PATH/shared; ownership was put back"
     fi

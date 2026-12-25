@@ -20,7 +20,8 @@ set('forward_agent', false);
 // operations in the Spark containers. See ops/titan/spark-release.
 set('bin/release', 'sudo /usr/local/sbin/spark-release');
 
-add('shared_files', ['.env']);
+// Docker gives the containers their settings from /srv/spark-secrets/app.env, so releases have no .env.
+set('shared_files', []);
 add('shared_dirs', ['storage']);
 add('writable_dirs', []);
 
@@ -174,5 +175,9 @@ task('deploy:cleanup', function () {
         run('{{bin/release}} remove-release ' . escapeshellarg($release));
     }
 });
+
+// The recipe task copies .env.example to .env when a release has none. Its example values would
+// then apply to every setting that app.env leaves out.
+task('deploy:env', function () {});
 
 after('deploy:failed', 'deploy:unlock');
