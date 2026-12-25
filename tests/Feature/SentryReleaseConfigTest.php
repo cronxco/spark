@@ -80,6 +80,12 @@ class SentryReleaseConfigTest extends FrameworkTestCase
     }
 
     #[Test]
+    public function tests_do_not_report_to_sentry(): void
+    {
+        $this->assertEmpty(config('sentry.dsn'));
+    }
+
+    #[Test]
     public function sentry_partials_resolve_the_release_from_config_not_env(): void
     {
         foreach ([
