@@ -1296,7 +1296,8 @@
                 "issues": "https://github.com/googleapis/php-jwt/issues",
                 "source": "https://github.com/googleapis/php-jwt/tree/v7.2.1"
             },
-            "time": "2026-09-28T17:51:46+00:00"
+            "time": "2026-09-28T17:51:46+00:00",
+            "published-time": "2026-09-28T18:08:24+00:00"
         },
         {
             "name": "fivefilters/readability.php",
@@ -3702,7 +3703,8 @@
                 "issues": "https://github.com/laravel/socialite/issues",
                 "source": "https://github.com/laravel/socialite"
             },
-            "time": "2026-08-13T23:01:33+00:00"
+            "time": "2026-08-13T23:01:33+00:00",
+            "published-time": "2026-08-18T13:44:23+00:00"
         },
         {
             "name": "laravel/tinker",
@@ -4284,7 +4286,8 @@
                 "issues": "https://github.com/thephpleague/oauth1-client/issues",
                 "source": "https://github.com/thephpleague/oauth1-client/tree/v1.12.0"
             },
-            "time": "2026-09-19T05:12:51+00:00"
+            "time": "2026-09-19T05:12:51+00:00",
+            "published-time": "2026-09-19T05:15:31+00:00"
         },
         {
             "name": "league/uri",
@@ -5341,16 +5344,16 @@
         },
         {
             "name": "nikic/php-parser",
-            "version": "v5.9.0",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def"
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/9e33da9553fe7786f0962b35f4e4ecf01be89def",
-                "reference": "9e33da9553fe7786f0962b35f4e4ecf01be89def",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
                 "shasum": ""
             },
             "require": {
@@ -5392,9 +5395,10 @@
             ],
             "support": {
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
-                "source": "https://github.com/nikic/PHP-Parser/tree/v5.9.0"
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-09-13T18:51:52+00:00"
+            "time": "2026-11-28T17:47:43+00:00",
+            "published-time": "2026-11-28T17:48:41+00:00"
         },
         {
             "name": "nunomaduro/termwind",
@@ -6006,16 +6010,16 @@
         },
         {
             "name": "phpseclib/phpseclib",
-            "version": "3.0.59",
+            "version": "3.0.60",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpseclib/phpseclib.git",
-                "reference": "527959f6f26591d532c07cf1c426585ef7279fa9"
+                "reference": "569e9eb99acf2dc7240bfbabdae237ea8e60d5b5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpseclib/phpseclib/zipball/527959f6f26591d532c07cf1c426585ef7279fa9",
-                "reference": "527959f6f26591d532c07cf1c426585ef7279fa9",
+                "url": "https://api.github.com/repos/phpseclib/phpseclib/zipball/569e9eb99acf2dc7240bfbabdae237ea8e60d5b5",
+                "reference": "569e9eb99acf2dc7240bfbabdae237ea8e60d5b5",
                 "shasum": ""
             },
             "require": {
@@ -6024,6 +6028,7 @@
                 "php": ">=5.6.1"
             },
             "require-dev": {
+                "brianium/paratest": "*",
                 "phpunit/phpunit": "*"
             },
             "suggest": {
@@ -6096,7 +6101,7 @@
             ],
             "support": {
                 "issues": "https://github.com/phpseclib/phpseclib/issues",
-                "source": "https://github.com/phpseclib/phpseclib/tree/3.0.59"
+                "source": "https://github.com/phpseclib/phpseclib/tree/3.0.60"
             },
             "funding": [
                 {
@@ -6112,8 +6117,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-20T07:39:42+00:00",
-            "published-time": "2026-11-20T07:45:20+00:00"
+            "time": "2026-12-21T05:12:34+00:00",
+            "published-time": "2026-12-21T05:20:24+00:00"
         },
         {
             "name": "pragmarx/version",
@@ -7667,16 +7672,16 @@
         },
         {
             "name": "revolution/atproto-lexicon-contracts",
-            "version": "1.0.98",
+            "version": "1.0.102",
             "source": {
                 "type": "git",
                 "url": "https://github.com/invokable/atproto-lexicon-contracts.git",
-                "reference": "e07823439a07837277081e5494a63d7e54e9c68d"
+                "reference": "eaa2cd29fc15f84655e25b9a4acc8f415b654826"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/invokable/atproto-lexicon-contracts/zipball/e07823439a07837277081e5494a63d7e54e9c68d",
-                "reference": "e07823439a07837277081e5494a63d7e54e9c68d",
+                "url": "https://api.github.com/repos/invokable/atproto-lexicon-contracts/zipball/eaa2cd29fc15f84655e25b9a4acc8f415b654826",
+                "reference": "eaa2cd29fc15f84655e25b9a4acc8f415b654826",
                 "shasum": ""
             },
             "require": {
@@ -7710,7 +7715,7 @@
                 "contracts"
             ],
             "support": {
-                "source": "https://github.com/invokable/atproto-lexicon-contracts/tree/1.0.98"
+                "source": "https://github.com/invokable/atproto-lexicon-contracts/tree/1.0.102"
             },
             "funding": [
                 {
@@ -7718,20 +7723,21 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-16T21:32:36+00:00"
+            "time": "2026-12-03T22:51:05+00:00",
+            "published-time": "2026-12-03T22:51:28+00:00"
         },
         {
             "name": "revolution/laravel-bluesky",
-            "version": "1.2.6",
+            "version": "1.2.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/invokable/laravel-bluesky.git",
-                "reference": "45ca4bf04ca800e1cd44705cf80072e14295ce6f"
+                "reference": "8c81229410565de84bb9108b38af5e9ab89c4b12"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/invokable/laravel-bluesky/zipball/45ca4bf04ca800e1cd44705cf80072e14295ce6f",
-                "reference": "45ca4bf04ca800e1cd44705cf80072e14295ce6f",
+                "url": "https://api.github.com/repos/invokable/laravel-bluesky/zipball/8c81229410565de84bb9108b38af5e9ab89c4b12",
+                "reference": "8c81229410565de84bb9108b38af5e9ab89c4b12",
                 "shasum": ""
             },
             "require": {
@@ -7741,7 +7747,7 @@
                 "laravel/socialite": "^5.16",
                 "php": "^8.3",
                 "phpseclib/phpseclib": "^3.0",
-                "revolution/atproto-lexicon-contracts": "1.0.98",
+                "revolution/atproto-lexicon-contracts": "1.0.102",
                 "yocto/yoclib-multibase": "^1.2"
             },
             "require-dev": {
@@ -7791,7 +7797,7 @@
                 "socialite"
             ],
             "support": {
-                "source": "https://github.com/invokable/laravel-bluesky/tree/1.2.6"
+                "source": "https://github.com/invokable/laravel-bluesky/tree/1.2.7"
             },
             "funding": [
                 {
@@ -7799,7 +7805,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-16T21:42:08+00:00"
+            "time": "2026-12-03T23:09:58+00:00",
+            "published-time": "2026-12-03T23:19:18+00:00"
         },
         {
             "name": "robsontenorio/mary",
@@ -12811,7 +12818,8 @@
                 "issues": "https://github.com/yocto/yoclib-multibase-php/issues",
                 "source": "https://github.com/yocto/yoclib-multibase-php/tree/v1.2.0"
             },
-            "time": "2024-06-05T13:42:01+00:00"
+            "time": "2024-06-05T13:42:01+00:00",
+            "published-time": "2024-06-05T13:49:08+00:00"
         },
         {
             "name": "zbateson/mail-mime-parser",
@@ -14822,24 +14830,24 @@
         },
         {
             "name": "sebastian/complexity",
-            "version": "6.0.0",
+            "version": "6.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/complexity.git",
-                "reference": "c5651c795c98093480df79350cb050813fc7a2f3"
+                "reference": "d05bccb05f67b04812d6a3194f7c9c839075c931"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/c5651c795c98093480df79350cb050813fc7a2f3",
-                "reference": "c5651c795c98093480df79350cb050813fc7a2f3",
+                "url": "https://api.github.com/repos/sebastianbergmann/complexity/zipball/d05bccb05f67b04812d6a3194f7c9c839075c931",
+                "reference": "d05bccb05f67b04812d6a3194f7c9c839075c931",
                 "shasum": ""
             },
             "require": {
-                "nikic/php-parser": "^5.0",
+                "nikic/php-parser": "^5.10.0",
                 "php": ">=8.4"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.0"
+                "phpunit/phpunit": "^13.5.2"
             },
             "type": "library",
             "extra": {
@@ -14868,7 +14876,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/complexity/issues",
                 "security": "https://github.com/sebastianbergmann/complexity/security/policy",
-                "source": "https://github.com/sebastianbergmann/complexity/tree/6.0.0"
+                "source": "https://github.com/sebastianbergmann/complexity/tree/6.0.1"
             },
             "funding": [
                 {
@@ -14882,13 +14890,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/sebastian/complexity",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-02-06T04:41:32+00:00"
+            "time": "2026-12-15T13:30:35+00:00",
+            "published-time": "2026-12-15T13:31:08+00:00"
         },
         {
             "name": "sebastian/diff",
