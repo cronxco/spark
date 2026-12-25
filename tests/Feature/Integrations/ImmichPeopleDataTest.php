@@ -36,19 +36,6 @@ class ImmichPeopleDataTest extends TestCase
         ]);
     }
 
-    /**
-     * @param  array<int, array<string, mixed>>  $people
-     */
-    private function process(array $people): void
-    {
-        (new PeopleData($this->integration, ['people' => $people]))->handle();
-    }
-
-    private function personLogCount(): int
-    {
-        return DB::table('activity_log')->where('subject_type', 'like', '%Person')->count();
-    }
-
     #[Test]
     public function it_creates_named_people_and_skips_unnamed_ones(): void
     {
@@ -93,5 +80,18 @@ class ImmichPeopleDataTest extends TestCase
 
         $this->assertSame(3, Person::query()->first()->metadata['face_count']);
         $this->assertGreaterThan($logged, $this->personLogCount());
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $people
+     */
+    private function process(array $people): void
+    {
+        (new PeopleData($this->integration, ['people' => $people]))->handle();
+    }
+
+    private function personLogCount(): int
+    {
+        return DB::table('activity_log')->where('subject_type', 'like', '%Person')->count();
     }
 }

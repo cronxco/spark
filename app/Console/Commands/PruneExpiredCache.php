@@ -34,7 +34,7 @@ class PruneExpiredCache extends Command
             $deleted += $this->deleteExpired(fn (): Builder => DB::connection($connection)->table($table), $batchSize);
         }
 
-        $this->info('Deleted '.number_format($deleted).' expired cache row(s).');
+        $this->info('Deleted ' . number_format($deleted) . ' expired cache row(s).');
 
         return self::SUCCESS;
     }
