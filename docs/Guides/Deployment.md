@@ -63,6 +63,12 @@ sudo journalctl -u ssh --since '7 days ago' | grep 'Accepted publickey for will'
 ssh-keygen -lf ~/.ssh/authorized_keys
 ```
 
+Titan may also accept keys from a forwarded SSH agent for `sudo`. Check which file lists them, and delete the old key there too:
+
+```bash
+sudo grep -rn ssh_agent /etc/pam.d
+```
+
 Then delete the old secret and your copy of the new key:
 
 ```bash
