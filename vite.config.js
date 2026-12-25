@@ -7,6 +7,10 @@ import { sentryVitePlugin } from "@sentry/vite-plugin";
 // present — i.e. during the deploy build. Local `npm run build` stays lean.
 const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN);
 
+// Upload to the server that receives Spark's errors. Without a URL, the plugin uses sentry.io.
+const sentryDsn = process.env.SENTRY_LARAVEL_DSN;
+const sentryUrl = sentryDsn ? new URL(sentryDsn).origin : undefined;
+
 export default defineConfig({
     build: {
         sourcemap: sentryUpload ? "hidden" : false,
@@ -19,6 +23,7 @@ export default defineConfig({
         tailwindcss(),
         sentryUpload &&
             sentryVitePlugin({
+                url: sentryUrl,
                 org: process.env.SENTRY_ORG,
                 project: process.env.SENTRY_PROJECT,
                 authToken: process.env.SENTRY_AUTH_TOKEN,

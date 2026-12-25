@@ -72,13 +72,13 @@ sudo grep -rn ssh_agent /etc/pam.d
 Then delete the old secret and your copy of the new key:
 
 ```bash
-gh secret delete PRIVATE_KEY --repo cronxco/spark
+gh secret delete PRIVATE_KEY --org cronxco
 rm ~/.ssh/spark-deploy
 ```
 
-If GitHub answers 404, the old secret belongs to the organisation. Check which other repositories use it before deleting it there.
+This is an organisation secret, so first check that no other repository uses it.
 
-The `deploy-prod` job uses the same old secret. Give it an environment of its own before deploying `main` again.
+The `deploy-prod` job used the same secret and has no key without it. Give it an environment of its own before deploying `main` again.
 
 ## Changing settings
 
