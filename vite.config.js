@@ -27,7 +27,9 @@ export default defineConfig({
                 org: process.env.SENTRY_ORG,
                 project: process.env.SENTRY_PROJECT,
                 authToken: process.env.SENTRY_AUTH_TOKEN,
-                release: { name: process.env.SENTRY_RELEASE },
+                // The page sets window.SENTRY_RELEASE itself. By default, the plugin overwrites
+                // it with an object, which Sentry discards as an invalid release.
+                release: { name: process.env.SENTRY_RELEASE, inject: false },
                 sourcemaps: {
                     filesToDeleteAfterUpload: ["./public/build/**/*.map"],
                 },
