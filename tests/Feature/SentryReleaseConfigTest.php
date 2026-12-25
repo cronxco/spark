@@ -79,11 +79,8 @@ class SentryReleaseConfigTest extends FrameworkTestCase
         $this->assertTrue(config()->has('sentry.js.dsn'));
     }
 
-    /**
-     * @test
-     */
     #[Test]
-    public function tests_do_not_report_to_sentry(): void
+    public function the_suite_does_not_report_to_sentry(): void
     {
         $this->assertEmpty(config('sentry.dsn'));
     }
