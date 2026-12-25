@@ -63,7 +63,7 @@ sudo journalctl -u ssh --since '7 days ago' | grep 'Accepted publickey for will'
 ssh-keygen -lf ~/.ssh/authorized_keys
 ```
 
-Titan may also accept keys from a forwarded SSH agent for `sudo`. Check which file lists them, and delete the old key there too:
+For `sudo`, Titan also accepts a forwarded SSH key that is listed in the user's `authorized_keys`, so an old key there gives full root. Check that no other file lists it:
 
 ```bash
 sudo grep -rn ssh_agent /etc/pam.d
@@ -76,10 +76,20 @@ gh secret delete PRIVATE_KEY --repo cronxco/spark
 rm ~/.ssh/spark-deploy
 ```
 
-The `deploy-prod` job uses the same repository secret. Give it an environment of its own before deploying `main` again.
+If GitHub answers 404, the old secret belongs to the organisation. Check which other repositories use it before deleting it there.
+
+The `deploy-prod` job uses the same old secret. Give it an environment of its own before deploying `main` again.
+
+## Changing settings
+
+Spark's settings are in `/srv/spark-secrets/app.env` on Titan, which only root can read. Docker reads the file as root, so keep it out of `/srv/spark`, where the deploy account or a container could replace it with a link to another file.
+
+After editing it:
+
+1. Deploy the `spark` stack in Komodo, which recreates the containers with the new values.
+2. Re-run the **Deploy to Dev** job, because each release caches its configuration.
 
 ## Limits
 
-- The key can still deploy any code to Spark, and that code can read Spark's `.env` and database.
+- The key can still deploy any code to Spark, and that code can read Spark's settings and database.
 - The account has a normal shell on Titan, so it can reach whatever Titan can reach. The Tailscale policy must not let servers log in to each other as root.
-- Docker reads `/srv/spark/shared/.env` as root when it recreates the containers. Deployed code could replace that file with a link to another file on Titan.
