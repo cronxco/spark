@@ -11,11 +11,14 @@ require 'contrib/npm.php';
 // Config
 set('application', getenv('DEPLOYER_APP'));
 set('repository', getenv('DEPLOYER_REPO'));
-set('cleanup_use_sudo', true);
 set('keep_releases', 3);
-set('writable_mode', 'chmod');
-// The host deploy_path (/srv/spark) is volume-mounted into the container as this path
-set('container_deploy_path', '/var/www/spark');
+// The containers run as root, so the shared directories need no permission changes.
+set('writable_mode', 'skip');
+// The repository is public, so Titan never needs the runner's SSH key.
+set('forward_agent', false);
+// The deploy account has no Docker access. This root-owned helper runs a fixed list of
+// operations in the Spark containers. See ops/titan/spark-release.
+set('bin/release', 'sudo /usr/local/sbin/spark-release');
 
 add('shared_files', ['.env']);
 add('shared_dirs', ['storage']);
@@ -26,18 +29,14 @@ host('prod')
     ->set('remote_user', getenv('DEPLOYER_USER'))
     ->set('hostname', getenv('DEPLOYER_HOSTNAME'))
     ->set('deploy_path', getenv('DEPLOYER_PATH'))
-    ->set('port', (int) (getenv('DEPLOYER_PORT') ?: 22))
-    ->set('bin/php', 'sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark php')
-    ->set('bin/composer', 'sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark composer');
+    ->set('port', (int) (getenv('DEPLOYER_PORT') ?: 22));
 
 host('dev')
     ->set('remote_user', getenv('DEPLOYER_USER'))
     ->set('branch', 'dev')
     ->set('hostname', getenv('DEPLOYER_HOSTNAME'))
     ->set('port', (int) (getenv('DEPLOYER_PORT') ?: 22))
-    ->set('deploy_path', getenv('DEPLOYER_PATH'))
-    ->set('bin/php', 'sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark php')
-    ->set('bin/composer', 'sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark composer');
+    ->set('deploy_path', getenv('DEPLOYER_PATH'));
 
 // Deploy task sequence
 task('deploy', [
@@ -62,50 +61,52 @@ task('deploy', [
 // Restart the scheduler shell so its working directory resolves to the new release.
 // Otherwise it keeps running in the old release, which deploy:cleanup may remove.
 task('scheduler:restart', function () {
-    run('sudo docker restart spark-scheduler');
+    run('{{bin/release}} restart-scheduler');
 });
 
 // Reload Octane gracefully after symlink swap
 // octane:reload sends SIGUSR1 to workers — zero-downtime reload
 task('octane:reload', function () {
-    run('sudo docker exec spark php /var/www/spark/current/artisan octane:reload || sudo docker restart spark');
+    run('{{bin/release}} reload-octane');
 });
 
 // Terminate Horizon — Docker restart policy brings it back automatically with new code
 task('horizon:restart', function () {
-    run('sudo docker exec spark-horizon php /var/www/spark/current/artisan horizon:terminate');
+    run('{{bin/release}} restart-horizon');
 });
 
 // Restart Reverb — Docker restart policy brings it back automatically with new code.
 // Use restart (not stop) so the container is guaranteed to come back even if the
 // long-lived process exits cleanly with a zero exit code.
 task('reverb:restart', function () {
-    run('sudo docker restart spark-reverb');
+    run('{{bin/release}} restart-reverb');
 });
 
 // Inject Wire credentials before composer install
 task('composer:prepare', function () {
     run(
-        'sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark composer config http-basic.wire-elements-pro.composer.sh %secret%',
-        secret: getenv('WIRE_SECRET')
+        "printf '%s\\n' %secret% | {{bin/release}} composer-auth {{release_name}}",
+        secret: escapeshellarg(getenv('WIRE_SECRET') ?: '')
     );
+});
+
+// Override the recipe task, which runs Composer on the host path.
+task('deploy:vendors', function () {
+    run('{{bin/release}} composer-install {{release_name}} 2>&1');
 });
 
 // Install npm dependencies and build frontend assets inside the container
 task('npm:install', function () {
-    run('sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark npm install');
-    run('sudo docker exec -t -w {{container_deploy_path}}/releases/{{release_name}} spark npm install --no-save lightningcss-linux-x64-musl @tailwindcss/oxide-linux-x64-musl @rollup/rollup-linux-x64-musl');
+    run('{{bin/release}} npm-install {{release_name}}');
 });
 
 task('npm:run:prod', function () {
     run(
-        'sudo docker exec -t '
-        . '-e SENTRY_AUTH_TOKEN=%secret% '
-        . '-e SENTRY_ORG=' . escapeshellarg(getenv('SENTRY_ORG') ?: '') . ' '
-        . '-e SENTRY_PROJECT=' . escapeshellarg(getenv('SENTRY_PROJECT_ARRAY') ?: '') . ' '
-        . '-e SENTRY_RELEASE=' . escapeshellarg(get('version')) . ' '
-        . '-w {{container_deploy_path}}/releases/{{release_name}} spark npm run build',
-        secret: getenv('SENTRY_TOKEN') ?: ''
+        "printf '%s\\n' %secret% | {{bin/release}} npm-build {{release_name}} "
+        . escapeshellarg(getenv('SENTRY_ORG') ?: '') . ' '
+        . escapeshellarg(getenv('SENTRY_PROJECT_ARRAY') ?: '') . ' '
+        . escapeshellarg(get('version')),
+        secret: escapeshellarg(getenv('SENTRY_TOKEN') ?: '')
     );
 });
 
@@ -143,26 +144,32 @@ task('deploy:upload_version', function () {
     upload($localPath, $remotePath);
 });
 
-// Override built-in artisan tasks — the recipe hardcodes {{release_or_current_path}}/artisan (host path)
-// as the script argument to {{bin/php}}, but it must be the container path for docker exec.
-// Overriding release_or_current_path globally is unsafe (deploy:vendors cd's to it on the host).
-function containerArtisan(string $command): Closure
+// Override built-in artisan tasks: the recipe runs them on the host path, but PHP runs in the container.
+function releaseArtisan(string $command): Closure
 {
     return function () use ($command) {
-        run('sudo docker exec -t spark php {{container_deploy_path}}/releases/{{release_name}}/artisan ' . $command);
+        run('{{bin/release}} artisan {{release_name}} ' . $command);
     };
 }
 
-task('artisan:storage:link', containerArtisan('storage:link'));
-task('artisan:view:cache', containerArtisan('view:cache'));
-task('artisan:config:cache', containerArtisan('config:cache'));
-task('artisan:migrate', containerArtisan('migrate --force'));
+task('artisan:storage:link', releaseArtisan('storage:link'));
+task('artisan:view:cache', releaseArtisan('view:cache'));
+task('artisan:config:cache', releaseArtisan('config:cache'));
+task('artisan:migrate', releaseArtisan('migrate'));
 
 // Fix git safe.directory for the repo inside the container
 after('deploy:vendors', 'deploy:version:prepare');
 task('deploy:version:prepare', function () {
-    $containerRepoPath = get('container_deploy_path') . '/.dep/repo';
-    run("sudo docker exec -t spark git config --global --add safe.directory {$containerRepoPath}");
+    run('{{bin/release}} trust-repo');
+});
+
+// Override the recipe task: old releases contain files owned by the container's root user.
+task('deploy:cleanup', function () {
+    run('cd {{deploy_path}} && if [ -e release ]; then rm release; fi');
+
+    foreach (array_slice(get('releases_list'), get('keep_releases')) as $release) {
+        run('{{bin/release}} remove-release ' . escapeshellarg($release));
+    }
 });
 
 after('deploy:failed', 'deploy:unlock');

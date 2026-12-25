@@ -12,6 +12,9 @@ on:
       - config/version.yml
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.ref }}
   cancel-in-progress: true
@@ -231,6 +234,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: version
     if: github.ref == 'refs/heads/dev'
+    # Holds the restricted deploy key, so only this job on dev can read it. Its values
+    # override repository secrets and variables with the same names.
+    environment: titan
     outputs:
       version: ${{ steps.get_version.outputs.version }}
     permissions:
@@ -280,6 +286,8 @@ jobs:
           WIRE_SECRET: ${{ secrets.WIRE_SECRET }}
         with:
           private-key: ${{ secrets.PRIVATE_KEY }}
+          # Host key checking is off while this is empty.
+          known-hosts: ${{ vars.TITAN_KNOWN_HOSTS }}
           dep: deploy dev
 
       # Expose the deployed release identifier for the Sentry release job.

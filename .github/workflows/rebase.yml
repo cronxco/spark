@@ -2,14 +2,20 @@ name: Automatic Rebase
 on:
   issue_comment:
     types: [created]
+
+# The job uses the app token.
+permissions: {}
+
 jobs:
   rebase:
     name: Rebase
     runs-on: ubuntu-latest
+    # Anyone can comment on a public repository, so only people with a role here can start a run.
     if: >-
-      github.event.issue.pull_request != '' && 
+      github.event.issue.pull_request != '' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
       (
-        contains(github.event.comment.body, '/rebase') || 
+        contains(github.event.comment.body, '/rebase') ||
         contains(github.event.comment.body, '/autosquash')
       )
     steps:
