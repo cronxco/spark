@@ -26,7 +26,12 @@ class PeopleData extends BaseProcessingJob
     }
 
     /**
-     * Process the raw people data and create/update Person objects
+     * Process the raw people data and create/update Person objects.
+     *
+     * Unnamed people are skipped: Person objects are keyed by title, so every
+     * unnamed face would share one object and overwrite it on each sync, logging
+     * a change each time. Existing people keep their original time so an
+     * unchanged person is not marked dirty.
      */
     protected function process(): void
     {
@@ -43,9 +48,17 @@ class PeopleData extends BaseProcessingJob
         $urlBuilder = app(ImmichUrlBuilder::class);
         $serverUrl = $this->integration->group->auth_metadata['server_url'] ?? null;
 
+        $skipped = 0;
+
         foreach ($people as $personData) {
-            $personName = $personData['name'] ?? 'Unknown Person';
+            $personName = trim((string) ($personData['name'] ?? ''));
             $personId = $personData['id'] ?? null;
+
+            if ($personName === '') {
+                $skipped++;
+
+                continue;
+            }
 
             // Build person thumbnail URL if available
             $thumbnailUrl = null;
@@ -53,30 +66,32 @@ class PeopleData extends BaseProcessingJob
                 $thumbnailUrl = $urlBuilder->getPersonThumbnailUrl($serverUrl, $personId);
             }
 
-            // Create or update Person
-            Person::updateOrCreate(
-                [
-                    'user_id' => $this->integration->user_id,
-                    'concept' => 'person',
-                    'type' => 'immich_person',
-                    'title' => $personName,
+            $person = Person::firstOrNew([
+                'user_id' => $this->integration->user_id,
+                'concept' => 'person',
+                'type' => 'immich_person',
+                'title' => $personName,
+            ]);
+
+            if (! $person->exists) {
+                $person->time = now();
+            }
+
+            $person->fill([
+                'metadata' => [
+                    'immich_person_id' => $personId,
+                    'birth_date' => $personData['birthDate'] ?? null,
+                    'is_hidden' => $personData['isHidden'] ?? false,
+                    'face_count' => count($personData['faces'] ?? []),
                 ],
-                [
-                    'time' => now(),
-                    'metadata' => [
-                        'immich_person_id' => $personId,
-                        'birth_date' => $personData['birthDate'] ?? null,
-                        'is_hidden' => $personData['isHidden'] ?? false,
-                        'face_count' => count($personData['faces'] ?? []),
-                    ],
-                    'media_url' => $thumbnailUrl,
-                ]
-            );
+                'media_url' => $thumbnailUrl,
+            ])->save();
         }
 
         Log::info('Processed people for Immich integration', [
             'integration_id' => $this->integration->id,
             'people_count' => count($people),
+            'unnamed_skipped' => $skipped,
         ]);
     }
 }

@@ -81,6 +81,27 @@ Schedule::command('queue:prune-failed --hours=720')
     ->onOneServer()
     ->withoutOverlapping();
 
+// The activity log is the largest table. Change rows are kept 90 days and security rows a year.
+Schedule::command('activity-log:prune --execute')
+    ->dailyAt('03:10')
+    ->onOneServer()
+    ->withoutOverlapping()
+    ->sentryMonitor();
+
+// Finished batches are never read after the day they run; keep two weeks, drop stuck ones after 30 days.
+Schedule::command('queue:prune-batches --hours=336 --unfinished=720 --cancelled=336')
+    ->dailyAt('03:20')
+    ->onOneServer()
+    ->withoutOverlapping()
+    ->sentryMonitor();
+
+// The database cache driver leaves expired rows behind until the same key is read again.
+Schedule::command('cache:prune-expired')
+    ->dailyAt('03:40')
+    ->onOneServer()
+    ->withoutOverlapping()
+    ->sentryMonitor();
+
 // Keep the notification feed bounded while retaining 30 days of completed history.
 Schedule::command('notifications:maintain-history')
     ->hourly()
