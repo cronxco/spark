@@ -45,7 +45,7 @@ class PrunePersonActivityChurn extends Command
         $deleted = $this->deleteInBatches(fn (): Builder => $this->unnamedRows(), $batchSize)
             + $this->deleteInBatches(fn (): Builder => $this->timeOnlyRows(), $batchSize);
 
-        $this->info('Deleted '.number_format($deleted).' activity log row(s).');
+        $this->info('Deleted ' . number_format($deleted) . ' activity log row(s).');
 
         return self::SUCCESS;
     }

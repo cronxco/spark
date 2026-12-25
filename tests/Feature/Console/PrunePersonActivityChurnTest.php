@@ -29,6 +29,40 @@ class PrunePersonActivityChurnTest extends TestCase
         $this->namedId = $this->person($user, 'Ada Lovelace');
     }
 
+    #[Test]
+    public function a_dry_run_deletes_nothing(): void
+    {
+        $this->seedRows();
+
+        $this->artisan('activity-log:prune-person-churn', ['--dry-run' => true])
+            ->expectsOutputToContain('Dry run: nothing was deleted.')
+            ->assertSuccessful();
+
+        $this->assertSame(5, DB::table('activity_log')->count());
+    }
+
+    #[Test]
+    public function it_deletes_only_churn_rows_and_keeps_real_changes(): void
+    {
+        $ids = $this->seedRows();
+
+        $this->artisan('activity-log:prune-person-churn', ['--batch-size' => 1])
+            ->expectsOutputToContain('Deleted 2 activity log row(s).')
+            ->assertSuccessful();
+
+        $remaining = DB::table('activity_log')->pluck('id')->all();
+        sort($remaining);
+        $expected = [$ids['real_change'], $ids['time_and_real'], $ids['other_subject']];
+        sort($expected);
+        $this->assertSame($expected, $remaining);
+    }
+
+    #[Test]
+    public function it_is_available_from_the_pulse_page(): void
+    {
+        $this->assertArrayHasKey('activity-log:prune-person-churn', PulseCommands::all());
+    }
+
     private function person(User $user, string $title): string
     {
         $id = (string) Str::uuid();
@@ -76,39 +110,5 @@ class PrunePersonActivityChurnTest extends TestCase
             'time_and_real' => $this->log(Person::class, $this->namedId, ['time' => 'x', 'metadata' => ['face_count' => 4]]),
             'other_subject' => $this->log(EventObject::class, $this->unnamedId, ['time' => 'x']),
         ];
-    }
-
-    #[Test]
-    public function a_dry_run_deletes_nothing(): void
-    {
-        $this->seedRows();
-
-        $this->artisan('activity-log:prune-person-churn', ['--dry-run' => true])
-            ->expectsOutputToContain('Dry run: nothing was deleted.')
-            ->assertSuccessful();
-
-        $this->assertSame(5, DB::table('activity_log')->count());
-    }
-
-    #[Test]
-    public function it_deletes_only_churn_rows_and_keeps_real_changes(): void
-    {
-        $ids = $this->seedRows();
-
-        $this->artisan('activity-log:prune-person-churn', ['--batch-size' => 1])
-            ->expectsOutputToContain('Deleted 2 activity log row(s).')
-            ->assertSuccessful();
-
-        $remaining = DB::table('activity_log')->pluck('id')->all();
-        sort($remaining);
-        $expected = [$ids['real_change'], $ids['time_and_real'], $ids['other_subject']];
-        sort($expected);
-        $this->assertSame($expected, $remaining);
-    }
-
-    #[Test]
-    public function it_is_available_from_the_pulse_page(): void
-    {
-        $this->assertArrayHasKey('activity-log:prune-person-churn', PulseCommands::all());
     }
 }
