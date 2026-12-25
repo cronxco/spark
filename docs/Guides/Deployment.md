@@ -12,13 +12,13 @@ The deploy key is stored in GitHub, so a leak must not give control of the serve
 | `ops/titan/setup-deploy-user.sh` | Creates the account, installs the command, and changes who owns releases |
 | `deploy.php`                     | The deploy steps                                                         |
 
-A deploy never updates `spark-release` on Titan. After changing it, run the `install` step again before merging.
+A deploy never updates `spark-release` on Titan. After changing it, run the `install` step again, with the same public key, from the branch that changes it. Do this before merging.
 
 ## Setup
 
-Follow the steps in order. Deploys keep working after each one.
+Follow the steps in order.
 
-### 1. Prepare Titan, before merging
+### 1. Prepare Titan
 
 On your own computer, create a key and copy the public half:
 
@@ -27,20 +27,16 @@ ssh-keygen -t ed25519 -N '' -C spark-deploy -f ~/.ssh/spark-deploy
 cat ~/.ssh/spark-deploy.pub
 ```
 
-On Titan, with the branch that contains these files:
+On Titan:
 
 ```bash
-git clone --depth 1 -b <branch> https://github.com/cronxco/spark.git ~/spark-setup
+git clone --depth 1 -b dev https://github.com/cronxco/spark.git ~/spark-setup
 sudo ~/spark-setup/ops/titan/setup-deploy-user.sh install '<public key>'
 ```
 
-This also remounts `/srv/spark` and `/srv/caddy` with `nosuid,nodev` and adds both to `/etc/fstab`. Without that, code in a container could leave a program that gives the deploy account root on the host. Keep the host key line it prints for step 3.
+This also remounts `/srv/spark` and `/srv/caddy` with `nosuid,nodev` and adds both to `/etc/fstab`. Without that, code in a container could leave a program that gives the deploy account root on the host. Keep the host key line it prints for step 2.
 
-### 2. Merge
-
-The next deploy still logs in as the old user, but through `spark-release`. Check that it succeeds before continuing.
-
-### 3. Switch to the new account
+### 2. Switch to the new account
 
 In the repository's settings, open the `titan` environment and limit it to the `dev` branch. Then, on your own computer:
 
@@ -58,9 +54,7 @@ sudo ~/spark-setup/ops/titan/setup-deploy-user.sh switch
 
 Re-run the **Deploy to Dev** job of the latest Deployer run. Its log should show `DEPLOYER_USER: spark-deploy`.
 
-To go back, delete the three environment values and run the script with `rollback`.
-
-### 4. Remove the old key
+### 3. Remove the old key
 
 Do this only after a deploy as `spark-deploy` has succeeded. On Titan, match the key the old deploys used to a line in `authorized_keys`, and delete that line:
 

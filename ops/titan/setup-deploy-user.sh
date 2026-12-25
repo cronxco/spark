@@ -5,12 +5,10 @@
 #
 #   setup-deploy-user.sh install '<public key>'  Create the account and install spark-release.
 #   setup-deploy-user.sh switch                  Give the account the release directories.
-#   setup-deploy-user.sh rollback                Give them back to the previous owner.
 
 set -euo pipefail
 
 readonly DEPLOY_USER=spark-deploy
-readonly PREVIOUS_USER=will
 readonly DEPLOY_PATH=/srv/spark
 readonly HELPER=/usr/local/sbin/spark-release
 readonly SUDOERS=/etc/sudoers.d/spark-release
@@ -63,9 +61,8 @@ install_account() {
 
     install -m 755 -o root -g root "$here/spark-release" "$HELPER"
 
-    # The previous user keeps access so deploys work before and after the switch.
     scratch=$(mktemp)
-    printf '%s ALL=(root) NOPASSWD: %s\n' "$DEPLOY_USER" "$HELPER" "$PREVIOUS_USER" "$HELPER" >"$scratch"
+    printf '%s ALL=(root) NOPASSWD: %s\n' "$DEPLOY_USER" "$HELPER" >"$scratch"
     visudo -cf "$scratch" >/dev/null || die "generated sudoers file is invalid"
     install -m 440 -o root -g root "$scratch" "$SUDOERS"
     rm -f "$scratch"
@@ -83,13 +80,15 @@ install_account() {
 }
 
 switch_owner() {
+    local previous_owner
     id "$DEPLOY_USER" >/dev/null 2>&1 || die "run install first"
     [[ ! -e $DEPLOY_PATH/.dep/deploy.lock ]] || die "a deploy is running"
+    previous_owner=$(stat -c %U "$DEPLOY_PATH")
     give_releases_to "$DEPLOY_USER"
 
     if ! runuser -u "$DEPLOY_USER" -- test -f "$DEPLOY_PATH/shared/.env" ||
         ! runuser -u "$DEPLOY_USER" -- test -d "$DEPLOY_PATH/shared/storage/logs"; then
-        give_releases_to "$PREVIOUS_USER"
+        give_releases_to "$previous_owner"
         die "$DEPLOY_USER cannot reach $DEPLOY_PATH/shared; ownership was put back"
     fi
     echo "$DEPLOY_USER now owns the release directories."
@@ -100,9 +99,5 @@ switch_owner() {
 case "${1:-}" in
     install) install_account "${2:-}" ;;
     switch) switch_owner ;;
-    rollback)
-        give_releases_to "$PREVIOUS_USER"
-        echo "$PREVIOUS_USER owns the release directories again."
-        ;;
-    *) die "usage: $0 install '<public key>' | switch | rollback" ;;
+    *) die "usage: $0 install '<public key>' | switch" ;;
 esac
