@@ -103,11 +103,13 @@ case "$operation" in
         docker restart spark-reverb
         ;;
     remove-release)
-        # Containers write root-owned files into releases. Remove them from inside
-        # the container so a crafted path can never reach the host's files.
+        # Containers write root-owned files into releases. Remove them from inside a
+        # container so a crafted path can never reach the host's files. Use a separate one
+        # because the spark container can restart after the release changes.
         expect_args $# 1
         require_release "$1"
-        docker exec spark sh -c '
+        image=$(docker inspect --format '{{.Image}}' spark)
+        docker run --rm --network none --volume "/srv/spark:$ROOT" --entrypoint sh "$image" -c '
             target="$1/releases/$2"
             if [ "$(readlink -f "$1/current")" = "$(readlink -f "$target")" ]; then
                 echo "spark-release: refusing to remove the current release" >&2
