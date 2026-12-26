@@ -5857,7 +5857,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-08-30T10:22:22+00:00"
+            "time": "2025-08-30T10:22:22+00:00",
+            "published-time": "2025-08-30T10:22:43+00:00"
         },
         {
             "name": "php-di/php-di",
@@ -5930,7 +5931,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-08-16T11:10:48+00:00"
+            "time": "2025-08-16T11:10:48+00:00",
+            "published-time": "2025-08-16T11:11:08+00:00"
         },
         {
             "name": "phpoption/phpoption",
@@ -10588,7 +10590,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-29T06:25:14+00:00"
+            "time": "2026-09-29T06:25:14+00:00",
+            "published-time": "2026-09-30T10:23:39+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -12826,7 +12829,7 @@
         },
         {
             "name": "zbateson/mail-mime-parser",
-            "version": "3.0.9",
+            "version": "3.0.10",
             "source": {
                 "type": "git",
                 "url": "https://github.com/zbateson/mail-mime-parser.git",
@@ -12898,7 +12901,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-28T20:32:29+00:00"
+            "time": "2026-09-28T20:32:29+00:00",
+            "published-time": "2026-11-09T21:50:59+00:00"
         },
         {
             "name": "zbateson/mb-wrapper",
@@ -12967,7 +12971,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-12-20T22:05:33+00:00"
+            "time": "2024-12-20T22:05:33+00:00",
+            "published-time": "2024-12-20T22:09:44+00:00"
         },
         {
             "name": "zbateson/stream-decorators",
@@ -13030,7 +13035,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-04-29T21:42:39+00:00"
+            "time": "2024-04-29T21:42:39+00:00",
+            "published-time": "2024-04-29T21:49:26+00:00"
         }
     ],
     "packages-dev": [
