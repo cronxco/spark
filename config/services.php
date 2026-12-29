@@ -261,7 +261,7 @@ return [
         // The You.com MCP endpoint a skill may search through when its
         // manifest allows a `you__` tool. The free profile needs no key; a
         // keyed URL would be a credential, so it is redacted like the above.
-        'you_mcp_url' => env('FLINT_YOU_MCP_URL', 'https://api.you.com/mcp?profile=free'),
+        'you_mcp_url' => env('FLINT_YOU_MCP_URL', 'https://api.you.com/mcp/free'),
 
         // Optional You.com API key, sent as the MCP bearer token rather than
         // in the URL. Leave unset for the free profile.

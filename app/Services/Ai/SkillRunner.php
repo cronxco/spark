@@ -265,11 +265,22 @@ class SkillRunner
 
         // The You.com server names its tools without our namespace, so
         // `you__you-search` is offered there as `you-search`. Research is
-        // optional: with no You.com URL configured the skill still runs.
+        // optional: with no You.com URL configured, or one that fails to
+        // connect, the skill still runs.
         $youUrl = config('services.flint_routine.you_mcp_url');
         if ($you !== [] && is_string($youUrl) && $youUrl !== '') {
             $youKey = config('services.flint_routine.you_mcp_key');
-            $remote = $this->toolSource->remote($youUrl, array_map($this->unqualified(...), $you), is_string($youKey) ? $youKey : null);
+
+            // Research is optional, so an unreachable or misbehaving You.com
+            // endpoint (a redirect the MCP client won't follow, say) must not
+            // fail the run. Report it so it still reaches Sentry.
+            try {
+                $remote = $this->toolSource->remote($youUrl, array_map($this->unqualified(...), $you), is_string($youKey) ? $youKey : null);
+            } catch (Exception $exception) {
+                report(new RuntimeException('You.com research tools unavailable for skill ' . $skill->name . ': ' . redact_sensitive_urls($exception->getMessage()), 0, $exception));
+                $remote = [];
+            }
+
             foreach ($remote as $name => $tool) {
                 $tools[self::YOU_NAMESPACE . '__' . $name] = $this->skillTool($skill, self::YOU_NAMESPACE . '__' . $name, $tool, $ledger);
             }
