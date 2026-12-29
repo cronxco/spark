@@ -273,6 +273,30 @@ class SkillRunnerTest extends TestCase
     }
 
     #[Test]
+    public function a_failing_you_server_does_not_fail_the_run(): void
+    {
+        config(['services.flint_routine.you_mcp_url' => self::YOU]);
+        $tools = new class(spark: ['create-flint-digest' => '{}'], remote: [self::CRONXTOOLS => ['docs__fetch' => '{}']]) extends FakeSkillTools
+        {
+            public function remote(string $url, array $names, ?string $token = null): array
+            {
+                if (str_contains($url, 'you.com')) {
+                    throw new RuntimeException("The endpoint [{$url}] responded with a redirect [307], which is not followed.");
+                }
+
+                return parent::remote($url, $names, $token);
+            }
+        };
+        $this->app->instance(SkillToolSource::class, $tools);
+        FakeOpenAi::fake([FakeOpenAi::toolCalls([['spark__create-flint-digest', []]]), FakeOpenAi::text('Done.')]);
+        $skill = app(SkillRegistry::class)->get('flint-news-roundup');
+
+        $result = app(SkillRunner::class)->run(User::factory()->create(), $skill, ['routine' => 'news_roundup']);
+
+        $this->assertSame(['spark__create-flint-digest'], $result->toolsCalled);
+    }
+
+    #[Test]
     public function a_skill_with_only_spark_tools_opens_no_remote_connection(): void
     {
         config(['services.flint_routine.you_mcp_url' => self::YOU]);
