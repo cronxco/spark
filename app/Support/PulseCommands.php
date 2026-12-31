@@ -61,6 +61,7 @@ class PulseCommands
             'gocardless:reconcile-pending' => $def('Reconcile GoCardless pending transactions', 'Resolve pending bank transactions against booked ones.', [], ['--apply' => true], 'all users', true),
             'integrations:encrypt-credentials' => $def('Encrypt integration credentials', 'Encrypt credentials still stored in plain text.', ['--dry-run' => true], [], 'all users', true),
             'tokens:revoke-wildcard' => $def('Revoke wildcard tokens', 'Revoke API tokens that carry every ability.', ['--dry-run' => true], [], 'all users', true),
+            'activity-log:prune-person-churn' => $def('Prune Immich people log churn', 'Delete Person activity log rows from the old people sync: the shared unnamed object and time-only changes.', ['--dry-run' => true], [], 'all users', true),
             'activity-log:redact-credentials' => $def('Redact credentials from the activity log', 'Remove secrets that were written into activity log rows.', ['--dry-run' => true], [], 'all users', true),
             self::OURA_JOB => $def('Oura value mappings', 'Store mapped numeric values for stress and resilience on your Oura events.', null, [], 'you'),
         ];

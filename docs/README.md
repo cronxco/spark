@@ -132,6 +132,7 @@ docs/
 
 | Document                                                    | Description                        |
 | ----------------------------------------------------------- | ---------------------------------- |
+| [Deployment.md](Guides/Deployment.md)                       | Deploys to Titan and their setup   |
 | [aws-s3-setup.md](Guides/aws-s3-setup.md)                   | AWS S3 media storage configuration |
 | [aws-ses-receipt-setup.md](Guides/aws-ses-receipt-setup.md) | AWS SES email receipt setup        |
 

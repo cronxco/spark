@@ -258,6 +258,8 @@ Day-scoped payloads also **render** in that zone: every timestamp inside `GET /b
 | `GET`  | `/flint/topics`                 | Flint's long-lived strategic/thematic/tactical threads (cursor-paginated)       |
 | `GET`  | `/flint/topics/{id}`            | A Thread with versioned digest/block evidence                                   |
 | `GET`  | `/flint/notes`                  | Cursor-paginated user-authored Flint notes                                      |
+| `GET`  | `/flint/ask/conversations`      | Ask Flint conversations, newest first (cursor-paginated)                        |
+| `GET`  | `/flint/ask/conversations/{id}` | One Ask Flint conversation's messages, with each change's Undo state            |
 | `GET`  | `/flint/routines/health`        | Configuration, attempt, output, and scheduling health for Flint routines        |
 | `GET`  | `/money/accounts`               | All non-archived manual/synced finance accounts (cursor-paginated)              |
 | `GET`  | `/money/accounts/{id}`          | A single finance account                                                        |
@@ -1782,6 +1784,130 @@ Each note includes `id`, derived `title`, `body`, `authored_at`, `created_at`,
 `deleted_at`, validated `context_links`, consent metadata, and a strong
 `version`. The envelope includes top-level `next_cursor` and `has_more`; its
 `meta` object contains `effective_timezone` and `account_id`.
+
+---
+
+### Ask Flint
+
+A conversation with the user's Spark data, run by a `laravel/ai` agent that
+reads through Spark's own MCP tools in-process. Asking and reading history need
+`flint:read`. Whether a turn may change anything is decided from the token's
+`data:write`: without it the agent is given no write tools.
+
+**`POST /flint/ask`** — body `message` (required, up to 4,000 characters),
+`conversation_id` (optional, continues a thread), `read_only` (optional; the
+turn is given no write tools whatever the token allows, which is how Siri
+asks) and `stream` (optional).
+Limited to 20 requests a minute.
+
+Without `stream`, the whole answer comes back as JSON:
+
+```json
+{
+    "contract_version": 2,
+    "conversation_id": "01a1ca8b-9e5e-7239-b47a-ecb00947ad5c",
+    "message": {
+        "id": "01a1ca8b-9e6b-72bc-9c24-660bfdf94d97",
+        "role": "assistant",
+        "text": "Tagged [Card payment to Pret A Manger](/events/9b1d…) as work lunch.",
+        "references": [{ "kind": "event", "id": "9b1d…", "title": "Pret A Manger" }],
+        "changes": [
+            {
+                "receipt_id": "c2f0…",
+                "operation": "tag",
+                "kind": "event",
+                "id": "9b1d…",
+                "title": "Card payment to Pret A Manger",
+                "summary": "Tagged work lunch",
+                "undo": { "available": true, "expires_at": "2026-11-11T12:33:30+00:00", "undone": false }
+            }
+        ],
+        "steps": [
+            {
+                "id": "call_1",
+                "type": "tool",
+                "tool": "tag-event",
+                "glyph": "tag",
+                "label": "Tagged an event",
+                "detail": null,
+                "status": "done",
+                "result": "Tagged work lunch",
+                "records": [{ "kind": "event", "id": "9b1d…", "title": "Card payment to Pret A Manger" }],
+                "duration_ms": 412
+            }
+        ],
+        "cards": [{ "kind": "monzo.card_payment_to", "layout": "payment", "event": { "id": "9b1d…" }, "details": {} }],
+        "follow_ups": [],
+        "elapsed_ms": 3810,
+        "status": "completed",
+        "created_at": "2026-11-11T12:18:30+00:00"
+    }
+}
+```
+
+**Contract 2** added `steps`, `cards`, `follow_ups` and `elapsed_ms` to every
+message (empty, or null, on a user's message) and the `reasoning` and `step`
+stream events. A contract 1 client ignores them.
+
+- `steps` are what Flint did, in order, in the reader's words. A `tool` step
+  has a `label` ("Searched events for “flight”"), a `detail` saying what it
+  covered ("Sun 22 Nov to Sat 28 Nov"), a `result` line ("1 match", "Nothing
+  found"), up to three `records` it found as references, a `glyph` (a Font
+  Awesome name), `status` (`running`, `done` or `failed`) and `duration_ms`
+  when it was timed. A `reasoning` step carries the model's reasoning summary
+  in `detail` (only on reasoning models). Raw arguments and results are never
+  sent. Steps come from the tool calls laravel/ai stores with each message, so
+  conversations from before contract 2 have them too, without timings.
+- `cards` are the Up to Speed event cards (same shape as `linked_events`) for
+  the events the text links, in the order first mentioned. A calendar entry
+  gets one even without a value.
+- `follow_ups` are up to two suggested next questions. Flint writes them in a
+  `<follow-ups>` block at the end of its answer; the block is never sent as
+  `delta` text and is removed from `text`.
+
+With `stream: true` (or `Accept: text/event-stream`) the answer is sent as
+server-sent events, each carrying `contract_version`:
+
+| Event          | Data                              | When                                         |
+| -------------- | --------------------------------- | -------------------------------------------- |
+| `conversation` | `conversation_id`                 | Once, as soon as the thread has an id        |
+| `delta`        | `text`                            | Each piece of the answer as it is written    |
+| `reasoning`    | `id`, `text`                      | A piece of the model's reasoning summary     |
+| `activity`     | `tool`, `label`                   | A tool starts ("Searching Spark"); kept for contract 1 clients |
+| `step`         | A step, as in `message.steps`     | A tool starts (`running`), then again when it finishes, same `id` |
+| `change`       | A change, as in `message.changes` | A change has been applied                    |
+| `done`         | `conversation_id`, `message`      | The finished message; replaces the deltas    |
+| `error`        | `message`                         | The turn failed after the stream had started |
+
+`text` is Markdown. A record is linked by path (`/events/{id}`,
+`/objects/{id}`, `/blocks/{id}`); every link in a finished message has been
+checked against the user's data and appears in `references`.
+
+Changes apply at once. `operation` is `update`, `note`, `tag`, `link`,
+`delete` (a soft delete), `run` (a registry command Flint ran that can be
+undone; `kind` is `action` and `id` the action id) or `create` (something logged through Manual Log: a
+wine, beer, TV episodes, cinema trip, board game or reflection; `id` is the
+first event logged). Each carries an action receipt, undone with
+`POST /actions/receipts/{receipt_id}/undo` for 15 minutes. A turn makes at most
+five changes.
+
+**Errors**: `404` unknown or another user's `conversation_id`; `422`
+validation; `429` with `code: daily_allowance_reached` when the daily AI
+allowance is spent; `503` with `code: flint_unavailable`.
+
+**`GET /flint/ask/conversations`** — `limit` (1–50, default 20), `cursor`,
+`q` (optional; matches the title or any message's text). Items carry `id`,
+`title`, `preview` (the opening of the latest answer as plain text, up to 140
+characters), `domains` (of the events that answer links), `change_count` (all
+the changes Flint made in the thread), `created_at`, `updated_at`.
+
+**`GET /flint/ask/conversations/{id}`** — `limit` (1–100, default 30),
+`cursor`. Returns the newest messages, oldest first within the page; the cursor
+pages back through the thread. Messages have the shape of `message` above, and
+each change reports its receipt's Undo state as it is now.
+
+**`DELETE /flint/ask/conversations/{id}`** — needs `flint:write`. Deletes the
+thread and its messages; changes it made stay made. `204`.
 
 ---
 

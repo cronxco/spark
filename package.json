@@ -30,7 +30,7 @@
     },
     "devDependencies": {
         "@semantic-release/exec": "7.1.0",
-        "@sentry/browser": "10.78.0",
+        "@sentry/browser": "10.78.2",
         "@sentry/vite-plugin": "4.9.1",
         "@tailwindcss/vite": "4.3.3",
         "chokidar": "5.0.0",
@@ -44,5 +44,10 @@
     },
     "lint-staged": {
         "**/*": "prettier --write --ignore-unknown"
+    },
+    "overrides": {
+        "@tailwindcss/typography": {
+            "postcss-selector-parser": "6.1.6"
+        }
     }
 }
