@@ -38,9 +38,9 @@ class AdminMenuTest extends TestCase
     }
 
     #[Test]
-    public function the_menu_lists_every_visible_page_and_no_removed_ones(): void
+    public function the_admin_page_lists_every_visible_page_and_no_removed_ones(): void
     {
-        $response = $this->get(route('admin.pulse.index'))->assertOk();
+        $response = $this->get(route('admin.index'))->assertOk();
 
         foreach (AdminPages::visible() as $page) {
             $response->assertSee(route($page['route']), false);

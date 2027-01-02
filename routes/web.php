@@ -335,6 +335,7 @@ Route::get('auth/authelia/callback', function () {
 
 // Admin routes
 Route::middleware(['auth', 'verified', 'admin', 'admin.god-mode.audit'])->prefix('admin')->name('admin.')->group(function () {
+    Route::view('/', 'admin.index')->name('index');
     Volt::route('god-mode', 'admin.god-mode')->name('god-mode.index');
     Route::post('god-mode/enable', function () {
         abort_unless(AdminTenant::isGlobalOperator(Auth::user()), 403);

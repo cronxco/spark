@@ -3,6 +3,10 @@
         "laravel-boost": {
             "command": "vendor/bin/sail",
             "args": ["artisan", "boost:mcp"]
+        },
+        "design": {
+            "command": "npx",
+            "args": ["--no-install", "cronx-design-mcp"]
         }
     }
 }

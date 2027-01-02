@@ -21,12 +21,14 @@ use App\Services\EffectiveTimezoneResolver;
 use App\Services\Notifications\NotificationDeliveryRecorder;
 use App\Services\Notifications\NotificationIncidentResolver;
 use App\Services\Notifications\NotificationOccurrence;
+use App\View\Components\Header;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Events\NotificationSent;
 /** @phpstan-ignore-next-line */
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -64,6 +66,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('oauth', fn ($request) => Limit::perMinute(10)->by($request->ip()));
+
+        // The page header replaces maryUI's `x-header`
+        Blade::component('header', Header::class);
 
         // Register model observers for automatic embedding generation
         EventModel::observe(EventObserver::class);

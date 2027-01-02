@@ -22,18 +22,8 @@ class AppBrand extends Component
     public function render(): View|Closure|string
     {
         return <<<'HTML'
-                <a href="/" wire:navigate>
-                    <!-- Hidden when collapsed -->
-                    <div class="flex items-center gap-2 block lg:hidden align-middle">
-                        <div class="flex items-center gap-2 w-fit">
-                            <x-app-logo class="w-20 -mb-1"/>
-                        </div>
-                    </div>
-
-                    <!-- Display when collapsed -->
-                    <div class="flex items-center gap-2 hidden lg:block lg:inline-block align-middle">
-                        <x-app-logo class="w-26 mt-1 -mb-1"/>
-                    </div>
+                <a href="/" wire:navigate class="flex min-h-11 flex-1 items-center" aria-label="{{ config('app.name') }}">
+                    <x-app-logo class="w-24" aria-hidden="true" />
                 </a>
             HTML;
     }

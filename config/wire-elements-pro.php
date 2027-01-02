@@ -322,6 +322,7 @@ $faIconNames = [
     'store', 'sun', 'table-tennis-paddle-ball', 'tag', 'triangle-exclamation',
     'user', 'user-circle', 'user-group', 'user-minus', 'user-plus',
     'volleyball', 'wallet', 'wand-magic-sparkles', 'water', 'weight-scale',
+    'hexagon-nodes', 'map', 'circle-play', 'list-check',
 ];
 
 // Map Font Awesome icon names to generated class names

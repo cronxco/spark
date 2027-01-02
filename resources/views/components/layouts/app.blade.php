@@ -3,12 +3,12 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable = no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="/manifest.json" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#F5F5F5" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#010E19" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#022441" media="(prefers-color-scheme: dark)">
     <!-- Desktop favicons -->
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="icon" sizes="16x16 32x32 64x64" href="/favicon.ico">
@@ -29,14 +29,8 @@
     <link rel="apple-touch-icon" sizes="60x60" href="/icons/Spark-iOS-Default-20x20@3x.png">
     <link rel="apple-touch-icon" sizes="58x58" href="/icons/Spark-iOS-Default-29x29@2x.png">
     <link rel="apple-touch-icon" sizes="40x40" href="/icons/Spark-iOS-Default-20x20@2x.png">
-    <title>{{ isset($title) ? $title.' - '.config('app.name') : config('app.name') }}</title>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link aysnc href="https://fonts.googleapis.com/css2?family=PT+Mono&display=swap" rel="stylesheet">
-    <link async rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap">
-    <link async rel="stylesheet" href="https://fonts.googleapis.com/css?family=Comfortaa:300,400,500,600,700&display=swap" />
+    @php($pageTitle = $title ?? request()->attributes->get('page_title'))
+    <title>{{ $pageTitle ? $pageTitle.' - '.config('app.name') : config('app.name') }}</title>
 
     <!-- Scripts -->
     <script async src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
@@ -71,141 +65,19 @@
     </script>
 </head>
 
-<body class="font-sans antialiased">
+<body class="bg-base-100 font-sans antialiased">
 
-    {{-- The navbar with `sticky` and `full-width` --}}
-    <x-nav sticky full-width class="bg-base-200">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-base-100 focus:p-3">Skip to content</a>
 
-        <x-slot:brand>
-            {{-- Brand --}}
-            <x-app-brand />
-        </x-slot:brand>
+    <x-navigation.navbar />
 
-        {{-- Right side actions --}}
-        <x-slot:actions>
-            <label for="main-drawer" class="btn btn-ghost btn-sm lg:hidden" title="Menu" aria-label="Menu" data-hotkey="b">
-                <x-icon name="fas.bars" class="w-5 h-5" />
-            </label>
+    <div class="flex">
+        <x-navigation.menu />
 
-            {{-- Global Progress Indicator --}}
-            @livewire('global-progress-indicator')
-
-            <livewire:spotlight-toggle />
-
-            <livewire:help-toggle />
-
-            {{-- User --}}
-            @if ($user = auth()->user())
-            <x-dropdown>
-                <x-slot:trigger>
-                    <div class="avatar inline-block align-middle">
-                        <div class="h-[32px] rounded-full">
-                            <x-avatar placeholder="{{ auth()->user()->initials() }}" />
-                        </div>
-                    </div>
-                </x-slot:trigger>
-                <x-menu title="">
-                    <x-menu-item title="Profile" icon="fas.user" link="{{ route('settings.profile') }}" :active="request()->routeIs('settings.profile')" />
-                    <x-menu-item title="Password" icon="fas.lock" link="{{ route('settings.password') }}" :active="request()->routeIs('settings.password')" />
-                    <x-menu-item title="Sessions" icon="fas.desktop" link="{{ route('settings.sessions') }}" :active="request()->routeIs('settings.sessions')" />
-                    <x-menu-item title="Notifications" icon="fas.bell" link="{{ route('settings.notifications') }}" :active="request()->routeIs('settings.notifications')" />
-                    <x-menu-item title="API Tokens" icon="fas.key" link="{{ route('settings.api-tokens') }}" :active="request()->routeIs('settings.api-tokens')" />
-                    <x-menu-item
-                        title="Reset Card Views"
-                        icon="fas.rotate"
-                        x-data
-                        @click.prevent="
-                            if (confirm('Reset all card view history? This will show all cards again.')) {
-                                const userId = '{{ auth()->id() }}';
-                                const prefix = `spark_card_views_${userId}_`;
-                                const keysToRemove = [];
-                                for (let i = 0; i < localStorage.length; i++) {
-                                    const key = localStorage.key(i);
-                                    if (key && key.startsWith(prefix)) {
-                                        keysToRemove.push(key);
-                                    }
-                                }
-                                keysToRemove.forEach(key => localStorage.removeItem(key));
-
-                                /*
-                                 * The server-side call this used to make hit
-                                 * /api/clear-card-cache, which flushed every
-                                 * tenant's cache and has been removed. Card view
-                                 * history lives in localStorage, cleared above, so
-                                 * the control still does what it says.
-                                 */
-                                alert('Card view history cleared! All cards will show again on your next visit.');
-                                window.location.reload();
-                            }
-                        " />
-                </x-menu>
-                <x-menu-separator />
-                <form method="POST" action="{{ route('logout') }}" x-data>
-                    @csrf
-                    <x-menu-item @click.prevent="$el.closest('form').submit();" title="Logout" />
-                </form>
-            </x-dropdown>
-            @endif
-        </x-slot:actions>
-    </x-nav>
-
-    {{-- The main content with `full-width` --}}
-    <x-main with-nav full-width>
-
-        {{-- This is a sidebar that works also as a drawer on small screens --}}
-        {{-- Notice the `main-drawer` reference here --}}
-        <x-slot:sidebar drawer="main-drawer" collapsible class="bg-base-200" version version-route="{{ route('updates.index') }}">
-            <input id="main-drawer" type="checkbox" class="hidden" />
-            <x-menu title="">
-                <div class="lg:hidden">
-                    <ul>
-                        <li>
-                            <x-app-brand />
-                        </li>
-                    </ul>
-
-                </div>
-            </x-menu>
-
-            <x-menu title="" class="p-1">
-                <x-menu-item title="Today" icon="fas.calendar-day" link="{{ route('today.main') }}" :active="request()->routeIs('today.*')" data-hotkey="g d" />
-                <x-menu-item title="Yesterday" icon="fas.calendar-minus" link="{{ route('day.yesterday') }}" :active="request()->routeIs('day.*')" data-hotkey="g y" />
-                <x-menu-item title="Tomorrow" icon="fas.calendar-plus" link="{{ route('tomorrow') }}" :active="request()->routeIs('tomorrow')" />
-                <x-menu-item title="Flint" icon="fas.hexagon-nodes" link="{{ route('flint.index') }}" :active="request()->routeIs('flint.index')" />
-                <x-menu-item title="Tasks & Projects" icon="fas.list-check" link="{{ route('knowledge.tasks') }}" :active="request()->routeIs('knowledge.*')" />
-                <x-menu-item title="Map" icon="fas.map-location-dot" link="{{ route('map.index') }}" :active="request()->routeIs('map.*')" data-hotkey="g l" />
-                <x-menu-item title="Notifications" icon="fas.bell" link="{{ route('notifications.index') }}" :active="request()->routeIs('notifications.*')" data-hotkey="g n" />
-                <x-menu-item title="Bookmarks" icon="fas.bookmark" link="{{ route('bookmarks') }}" :active="request()->routeIs('bookmarks.*')" data-hotkey="g b" />
-                <x-menu-item title="Money" icon="fas.pound-sign" link="{{ route('money') }}" :active="request()->routeIs('money.*')" data-hotkey="g m" />
-                <x-menu-item title="Metrics" icon="fas.chart-line" link="{{ route('metrics.index') }}" :active="request()->routeIs('metrics.*')" data-hotkey="g x" />
-                <x-menu-item title="Tags" icon="fas.tag" link="{{ route('tags.index') }}" :active="request()->routeIs('tags.*')" data-hotkey="g t" />
-                <x-menu-item title="Media" icon="fas.photo-film" link="{{ route('media.index') }}" :active="request()->routeIs('media.*')" data-hotkey="g g" />
-                <x-menu-item title="Log Activity" icon="fas.circle-plus" link="{{ route('manual-log.index') }}" :active="request()->routeIs('manual-log.*')" data-hotkey="g c" />
-                <x-menu-sub title="Settings" icon="fas.cog" :active="request()->routeIs('settings.*')" data-hotkey="g s">
-                    <x-menu-item title="Profile" icon="fas.user" link="{{ route('settings.profile') }}" :active="request()->routeIs('settings.profile')" />
-                    <x-menu-item title="Password" icon="fas.lock" link="{{ route('settings.password') }}" :active="request()->routeIs('settings.password')" />
-                    <x-menu-item title="Sessions" icon="fas.desktop" link="{{ route('settings.sessions') }}" :active="request()->routeIs('settings.sessions')" />
-                    <x-menu-item title="Notifications" icon="fas.bell" link="{{ route('settings.notifications') }}" :active="request()->routeIs('settings.notifications')" />
-                    <x-menu-item title="Integrations" icon="fas.puzzle-piece" link="{{ route('integrations.index') }}" :active="request()->routeIs('integrations.*')" />
-                    <x-menu-item title="API Tokens" icon="fas.key" link="{{ route('settings.api-tokens') }}" :active="request()->routeIs('settings.api-tokens')" />
-                </x-menu-sub>
-
-                @if (auth()->user()?->is_admin)
-                <x-menu-sub title="Admin" icon="fas.shield-halved" :active="request()->routeIs('admin.*')" data-hotkey="g a">
-                    @foreach (\App\Support\AdminPages::visible() as $adminPage)
-                    <x-menu-item :title="$adminPage['title']" :icon="$adminPage['icon']" :link="route($adminPage['route'])" :active="request()->routeIs($adminPage['active'])" />
-                    @endforeach
-                </x-menu-sub>
-                @endif
-                <x-menu-item title="Updates" icon="fas.cloud-arrow-down" link="{{ route('updates.index') }}" :active="request()->routeIs('updates.*')" data-hotkey="g u" />
-            </x-menu>
-        </x-slot:sidebar>
-
-        {{-- The `$slot` goes here --}}
-        <x-slot:content class="bg-base-100">
+        <main id="main" tabindex="-1" class="min-w-0 flex-1 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] focus:outline-none md:pb-4 lg:p-6">
             @if (auth()->user()?->is_admin && \App\Support\AdminTenant::isGodMode())
-                <div class="alert alert-warning mb-4" role="status">
-                    <x-icon name="fas.user-shield" class="w-5 h-5" />
+                <div class="alert alert-soft alert-warning mb-4" role="status">
+                    <x-icon name="fas.triangle-exclamation" class="size-5" aria-hidden="true" />
                     <span>God Mode is on: admin pages show everything across all users. Every page you open is logged.</span>
                     <form method="POST" action="{{ route('admin.god-mode.disable') }}">
                         @csrf
@@ -214,9 +86,13 @@
                 </div>
             @endif
             {{ $slot }}
-        </x-slot:content>
+        </main>
+    </div>
 
-    </x-main>
+    <x-navigation.dock />
+
+    {{-- No menu item has this day, so its shortcut needs a link of its own. --}}
+    <a hidden href="{{ route('day.yesterday') }}" wire:navigate data-hotkey="g y">Yesterday</a>
 
     {{-- TOAST area --}}
     <x-toast />
@@ -227,6 +103,21 @@
                 return;
             }
             window.__copyListenerAdded = true;
+
+            window.addEventListener('reset-card-views', function(event) {
+                Object.keys(localStorage)
+                    .filter((key) => key.startsWith(`spark_card_views_${event.detail.user}_`))
+                    .forEach((key) => localStorage.removeItem(key));
+
+                window.toast({
+                    toast: {
+                        title: 'Cards you have seen will show again on your next visit',
+                        css: 'alert-success',
+                        timeout: 6000,
+                        noProgress: true,
+                    },
+                });
+            });
 
             window.addEventListener('copy-to-clipboard', async function(event) {
                 var detail = event && event.detail ? event.detail : {};

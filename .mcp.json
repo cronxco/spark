@@ -7,6 +7,10 @@
         "supabase": {
             "type": "http",
             "url": "https://mcp.supabase.com/mcp?readonly=true"
+        },
+        "design": {
+            "command": "npx",
+            "args": ["--no-install", "cronx-design-mcp"]
         }
     }
 }

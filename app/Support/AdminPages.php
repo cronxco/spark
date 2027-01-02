@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * The admin pages, in the order the sidebar and Spotlight list them.
+ * The admin pages, in the order the Admin page and Spotlight list them.
  */
 class AdminPages
 {

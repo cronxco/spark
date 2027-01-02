@@ -131,12 +131,12 @@ new class extends Component
     class="relative"
     @if ($counts['active_activity'] > 0) wire:poll.3s="refreshFeed" @else wire:poll.30s="refreshFeed" @endif
 >
-    <a href="{{ route('notifications.index') }}" class="btn btn-ghost btn-sm sm:hidden" aria-label="Open notifications{{ $badgeCount ? ': ' . $badgeCount . ' ' . $badgeLabel : '' }}">
+    <a href="{{ route('notifications.index') }}" class="btn btn-ghost btn-square size-11 sm:hidden" aria-label="Open notifications{{ $badgeCount ? ': ' . $badgeCount . ' ' . $badgeLabel : '' }}">
         <div class="indicator">
             @if ($badgeCount > 0)
                 <span class="indicator-item badge badge-xs {{ $counts['unresolved_attention'] ? 'badge-error' : 'badge-info' }}">{{ $badgeCount > 99 ? '99+' : $badgeCount }}</span>
             @endif
-            <x-icon :name="$counts['active_activity'] ? 'o-arrow-path' : 'o-bell'" @class(['size-5', 'animate-spin' => $counts['active_activity']]) />
+            <x-icon :name="$counts['active_activity'] ? 'fas.rotate' : 'fas.bell'" aria-hidden="true" @class(['size-5', 'animate-spin' => $counts['active_activity']]) />
         </div>
     </a>
 
@@ -144,14 +144,14 @@ new class extends Component
         type="button"
         @click="open = !open"
         :aria-expanded="open"
-        class="btn btn-ghost btn-sm hidden sm:flex"
+        class="btn btn-ghost btn-square hidden size-11 sm:flex"
         aria-label="Open notifications{{ $badgeCount ? ': ' . $badgeCount . ' ' . $badgeLabel : '' }}"
     >
         <div class="indicator">
             @if ($badgeCount > 0)
                 <span class="indicator-item badge badge-xs {{ $counts['unresolved_attention'] ? 'badge-error' : 'badge-info' }}">{{ $badgeCount > 99 ? '99+' : $badgeCount }}</span>
             @endif
-            <x-icon :name="$counts['active_activity'] ? 'o-arrow-path' : 'o-bell'" @class(['size-5', 'animate-spin' => $counts['active_activity']]) />
+            <x-icon :name="$counts['active_activity'] ? 'fas.rotate' : 'fas.bell'" aria-hidden="true" @class(['size-5', 'animate-spin' => $counts['active_activity']]) />
         </div>
     </button>
 
@@ -159,13 +159,13 @@ new class extends Component
         x-cloak
         x-show="open"
         x-transition.origin.top.right
-        class="absolute right-0 top-full z-[100] mt-3 hidden w-[26rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xl sm:block"
+        class="absolute right-0 top-full z-[100] mt-3 hidden w-[26rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-box bg-base-raised shadow-floating sm:block"
         aria-label="Recent notifications"
     >
-        <header class="flex items-center justify-between border-b border-base-200 px-4 py-3">
+        <header class="flex items-center justify-between border-b border-base-content/10 px-4 py-3">
             <div>
                 <h2 class="font-semibold">Notifications</h2>
-                <p class="text-xs text-base-content/55">
+                <p class="text-xs text-base-content/70">
                     @if ($counts['unresolved_attention'])
                         {{ $counts['unresolved_attention'] }} need{{ $counts['unresolved_attention'] === 1 ? 's' : '' }} attention
                     @elseif ($counts['active_activity'])
@@ -188,11 +188,11 @@ new class extends Component
                     @php
                         $isActivity = $item['kind'] === 'activity';
                         $icon = match (true) {
-                            $isActivity && $item['state'] === 'active' => 'o-arrow-path',
-                            in_array($item['severity'], ['critical', 'error'], true) => 'o-exclamation-circle',
-                            $item['severity'] === 'warning' => 'o-exclamation-triangle',
-                            $item['severity'] === 'success' => 'o-check-circle',
-                            default => 'o-bell',
+                            $isActivity && $item['state'] === 'active' => 'fas.rotate',
+                            in_array($item['severity'], ['critical', 'error'], true) => 'fas.circle-xmark',
+                            $item['severity'] === 'warning' => 'fas.triangle-exclamation',
+                            $item['severity'] === 'success' => 'fas.circle-check',
+                            default => 'fas.bell',
                         };
                         $iconTone = match ($item['severity']) {
                             'critical', 'error' => 'text-error',
@@ -201,8 +201,8 @@ new class extends Component
                             default => 'text-info',
                         };
                     @endphp
-                    <article @class(['flex gap-3 border-b border-base-200 p-4 last:border-0', 'bg-base-200/30' => ! $item['is_read'] && ! $isActivity])>
-                        <x-icon :name="$icon" class="mt-0.5 size-5 shrink-0 {{ $iconTone }} {{ $isActivity && $item['state'] === 'active' ? 'animate-spin' : '' }}" />
+                    <article @class(['flex gap-3 border-b border-base-content/10 p-4 last:border-0', 'bg-base-100' => ! $item['is_read'] && ! $isActivity])>
+                        <x-icon :name="$icon" aria-hidden="true" class="mt-0.5 size-5 shrink-0 {{ $iconTone }} {{ $isActivity && $item['state'] === 'active' ? 'animate-spin' : '' }}" />
                         <div class="min-w-0 flex-1">
                             <div class="flex items-start justify-between gap-3">
                                 <h3 class="truncate text-sm font-semibold">
@@ -212,10 +212,10 @@ new class extends Component
                                         {{ $item['title'] }}
                                     @endif
                                 </h3>
-                                <time class="shrink-0 text-[0.7rem] text-base-content/45">{{ \Carbon\Carbon::parse($item['updated_at'] ?? $item['occurred_at'])->diffForHumans(short: true) }}</time>
+                                <time class="shrink-0 text-xs text-base-content/70">{{ \Carbon\Carbon::parse($item['updated_at'] ?? $item['occurred_at'])->diffForHumans(short: true) }}</time>
                             </div>
                             @if ($item['body'])
-                                <p class="mt-0.5 line-clamp-2 text-xs leading-5 text-base-content/65">{{ $item['body'] }}</p>
+                                <p class="mt-0.5 line-clamp-2 text-xs leading-5 text-base-content/70">{{ $item['body'] }}</p>
                             @endif
                             @if ($item['progress'])
                                 <progress class="progress progress-primary mt-2 h-1.5 w-full" value="{{ $item['progress']['current'] }}" max="{{ $item['progress']['total'] }}" aria-label="Progress"></progress>
@@ -223,12 +223,12 @@ new class extends Component
                             @if (! $isActivity)
                                 <div class="mt-2 flex gap-1">
                                     @if ($item['web_url'])
-                                        <a href="{{ $item['web_url'] }}" class="btn btn-primary btn-xs">{{ $item['primary_action']['label'] ?? 'View' }}</a>
+                                        <a href="{{ $item['web_url'] }}" class="btn btn-outline btn-xs">{{ $item['primary_action']['label'] ?? 'View' }}</a>
                                     @endif
                                     @if (! $item['is_read'])
                                         <button wire:click="markAsRead('{{ $item['id'] }}')" class="btn btn-ghost btn-xs">Mark read</button>
                                     @endif
-                                    <button wire:click="archive('{{ $item['id'] }}')" class="btn btn-ghost btn-xs text-base-content/55" aria-label="Archive {{ $item['title'] }}">Archive</button>
+                                    <button wire:click="archive('{{ $item['id'] }}')" class="btn btn-ghost btn-xs text-base-content/70" aria-label="Archive {{ $item['title'] }}">Archive</button>
                                 </div>
                             @endif
                         </div>
@@ -237,13 +237,13 @@ new class extends Component
             </div>
         @else
             <div class="px-6 py-10 text-center">
-                <x-icon name="o-check-circle" class="mx-auto size-8 text-success" />
+                <x-icon name="fas.circle-check" class="mx-auto size-8 text-success" />
                 <p class="mt-2 text-sm font-medium">Nothing needs your attention</p>
             </div>
         @endif
 
-        <footer class="border-t border-base-200 p-2">
-            <a href="{{ route('notifications.index') }}" class="btn btn-ghost btn-sm w-full">View all notifications <x-icon name="o-arrow-right" class="size-4" /></a>
+        <footer class="border-t border-base-content/10 p-2">
+            <a href="{{ route('notifications.index') }}" class="btn btn-ghost btn-sm w-full">View all notifications <x-icon name="fas.chevron-right" class="size-4" /></a>
         </footer>
     </section>
 </div>

@@ -420,7 +420,7 @@
     </script>
 
     @if ($hasStreams)
-    <div class="fixed bottom-6 right-6 z-40"
+    <div class="fixed right-6 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 md:bottom-6"
         x-data="{
             userId: '{{ auth()->id() }}',
             currentDate: '{{ $this->date }}',
