@@ -535,7 +535,7 @@ new class extends Component
                                                 </div>
                                             @endif
                                             @if ($paragraph['cards'])
-                                                {{-- Metric cards go up to three across, as the prose orders them, the rest behind "+N more"; wide cards take a row each (design language §7.3) --}}
+                                                {{-- Metric cards go up to three across, as the prose orders them, the rest behind "+N more"; wide cards take a row each (CDF 17.1) --}}
                                                 @php
                                                     $cards = $paragraph['cards'];
                                                     $overflow = count($cards) > 3 ? array_slice($cards, 2) : [];
@@ -543,7 +543,7 @@ new class extends Component
                                                 @endphp
                                                 <div x-data="{ expanded: false }" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                                     @foreach ($shown as $card)
-                                                        {{-- A lone card spans the row; flights, payments, calendar entries and articles always do (§7.3) --}}
+                                                        {{-- A lone card spans the row; flights, payments, calendar entries and articles always do (CDF 17.1) --}}
                                                         <x-event-card :card="$card" :wide="count($cards) === 1" wire:key="linked-{{ $loop->parent->index }}-{{ $card['event']['id'] }}" />
                                                     @endforeach
                                                     @if ($overflow)

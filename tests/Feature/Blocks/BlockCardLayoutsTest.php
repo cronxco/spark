@@ -14,8 +14,8 @@ use Tests\TestCase;
 
 /**
  * Every custom block layout renders through the shared shell, and none of
- * them brings back the chrome the design language removed (DESIGN_LANGUAGE.md
- * §7.1 and §12): per-card menus, footer badges, shadows, developer metadata
+ * them brings back the chrome the Cronx Design Framework leaves out (CDF
+ * 7.1 and 17.3): per-card menus, footer badges, shadows, developer metadata
  * and hard-coded pound signs.
  */
 class BlockCardLayoutsTest extends TestCase

@@ -142,85 +142,19 @@ The `block_type` field categorizes blocks and determines their layout:
 
 ## Custom Card Layouts
 
-Blocks support custom Blade templates that override the default rendering.
+A block type can have its own Blade layout at `resources/views/blocks/types/{block_type}.blade.php`. If the file exists, `<x-block-card>` uses it instead of the default card.
 
-### Creating Custom Layouts
-
-**File naming:**
-`resources/views/blocks/types/{block_type}.blade.php`
-
-**Example:** `resources/views/blocks/types/fetch_summary_tweet.blade.php`
-
-If a custom layout file exists for a block's `block_type`, it will be used instead of the default card variants.
-
-### Available Props
-
-Custom layouts receive a single `$block` prop with all relationships loaded:
+The layout receives a `$block` prop with its relationships loaded, and draws the main value and content inside the shared shell:
 
 ```blade
 @props(['block'])
 
-<div class="card bg-base-200 shadow">
-    <div class="card-body">
-        <h3>{{ $block->title }}</h3>
-        <p>{{ $block->metadata['content'] ?? '' }}</p>
-    </div>
-</div>
+<x-block-card.shell :block="$block">
+    <x-block-card.takeaways :items="$block->metadata['content'] ?? []" />
+</x-block-card.shell>
 ```
 
-### Examples
-
-The codebase includes several custom layout examples:
-
-**`fetch_summary_tweet.blade.php`** - Twitter-style card with character count:
-
-```blade
-<div class="badge badge-info gap-1">
-    <x-icon name="o-chat-bubble-left-right" class="w-3 h-3" />
-    Tweet Summary
-</div>
-<div class="badge badge-xs">{{ mb_strlen($summary) }}/280</div>
-```
-
-**`fetch_key_takeaways.blade.php`** - Bullet list with checkmarks:
-
-```blade
-@foreach ($takeaways as $takeaway)
-    <div class="flex gap-2">
-        <x-icon name="o-check-circle" class="w-4 h-4 text-success" />
-        <span>{{ $takeaway }}</span>
-    </div>
-@endforeach
-```
-
-**`fetch_tags.blade.php`** - Tag cloud with emoji support:
-
-```blade
-<div class="flex flex-wrap gap-2">
-    @foreach ($tags as $tag)
-        <span class="badge badge-primary">{{ $tag }}</span>
-    @endforeach
-</div>
-```
-
-**`bookmark_summary.blade.php`** - AI-focused card with gradient:
-
-```blade
-<div class="bg-gradient-to-br from-purple-500/10 to-pink-500/10">
-    <div class="flex items-center gap-2">
-        <x-icon name="o-sparkles" class="w-4 h-4 text-purple-500" />
-        <span class="text-xs font-semibold text-purple-700">AI Summary</span>
-    </div>
-</div>
-```
-
-**`bookmark_metadata.blade.php`** - Preview card with larger image:
-
-```blade
-@if ($imageUrl)
-    <img src="{{ $imageUrl }}" class="h-48 w-full object-cover" />
-@endif
-```
+What the shell and the pattern components draw, how the label, icon and domain colour are chosen, and what a layout must not add are design rules. They are in the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md), sections 7, 8 and 17.3.
 
 ## Media Management
 
@@ -673,29 +607,7 @@ Blocks are displayed using the `<x-block-card>` Blade component:
 <x-block-card :block="$block" />
 ```
 
-This component:
-
-1. Checks if a custom layout exists for the block's type
-2. Falls back to appropriate default variant (value or content)
-3. Displays metadata, timestamps, and actions
-
-### Default Variants
-
-**Value Card** - For blocks with numeric values:
-
-- Prominent stat-style value display at top
-- Block type badge and timestamp
-- Title centered below value
-- Compact metadata preview
-- Footer with integration badge and actions
-
-**Content Card** - For blocks without values:
-
-- Block type badge and timestamp
-- Optional image (h-48)
-- Title with line-clamp-2
-- Content preview with line-clamp-5
-- Footer with integration badge and actions
+It uses the block type's own layout when there is one. Otherwise it draws a value card for a block with a value, and a content card for a block without.
 
 ### Where Blocks Display
 
@@ -716,7 +628,7 @@ Blocks appear in:
 - [RELATIONSHIPS.md](RELATIONSHIPS.md) - Relationship model (linking blocks)
 - [MEDIA.md](MEDIA.md) - Media attachment details
 - [SEMANTIC_SEARCH.md](SEMANTIC_SEARCH.md) - Vector search implementation
-- [../UI and UX/DESIGN_LANGUAGE.md](../UI%20and%20UX/DESIGN_LANGUAGE.md) - Block card display system (§7) and visual patterns (§8)
+- [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md) - Design rules for block cards (sections 7, 8 and 17.3)
 - [INTEGRATION_PLUGINS.md](INTEGRATION_PLUGINS.md) - How integrations create blocks
 - [JOBS.md](JOBS.md) - Job architecture for data processing
 - [../CLAUDE.md](../CLAUDE.md) - Development guide

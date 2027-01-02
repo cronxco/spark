@@ -10,14 +10,13 @@ use Illuminate\Support\Str;
  * The label, glyph and domain a block card shows in its eyebrow, worked out
  * once so the 60-odd layouts in `blocks/types` stop hard-coding them.
  *
- * Glyphs follow the shared design language (docs/UI and UX/DESIGN_LANGUAGE.md
- * §6): Font Awesome solid, one glyph per concept. A type without an entry
+ * Icons follow the Cronx Design Framework (CDF 6): Font Awesome solid, one glyph per concept. A type without an entry
  * here takes its plugin's `getBlockTypes()` icon when that is Font Awesome,
  * and its domain's glyph otherwise.
  */
 class BlockPresentation
 {
-    /** Domains with a `domain-*` colour token in resources/css/app.css. */
+    /** Domains with a `domain-*` colour token in @cronxco/design. */
     public const DOMAINS = ['health', 'activity', 'money', 'media', 'knowledge', 'online', 'anomaly'];
 
     private const DOMAIN_ICONS = [
@@ -80,7 +79,7 @@ class BlockPresentation
         public readonly string $icon,
         public readonly string $domain,
         public readonly bool $aiWritten,
-        /** "Summary" or "Flint" for generated text, which says so in the eyebrow (§3.4). */
+        /** "Summary" or "Flint" for generated text, which says so in the eyebrow (CDF 3.5). */
         public readonly ?string $generatedBy = null,
         /** The plugin marks the type as not for display. */
         public readonly bool $hidden = false,

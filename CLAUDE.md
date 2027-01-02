@@ -165,10 +165,12 @@ Available variables: `$value` (after value_multiplier), `$unit`
 
 ### UI & Display Systems
 
-**Design language**
+**Cronx Design Framework**
 
-- Spark web and Spark iOS share one design language: colour roles, domain tints, glyphs, card anatomy and the visual patterns for blocks and events
-- Follow [DESIGN_LANGUAGE.md](docs/UI%20and%20UX/DESIGN_LANGUAGE.md) for any UI work. It is the one design document for web and iOS, covering page patterns, forms, filters and block card layouts as well
+- The Cronx Design Framework (CDF) is the only source of design rules for Spark web and Spark iOS. Spark keeps no design rules of its own in this repo
+- Read the [CDF](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md) before any UI work; section 17 covers what is specific to Spark. The installed version is at `node_modules/@cronxco/design/DESIGN_LANGUAGE.md`, and the `design` MCP server in `.mcp.json` searches it
+- Themes, fonts, domain colours, corners and shadows come from the `@cronxco/design` package, imported in `resources/css/app.css`. Don't redefine them
+- If a rule looks wrong for Spark, propose a change in `cronxco/design` rather than writing an exception here
 
 **Spotlight Command Palette**
 
@@ -178,7 +180,7 @@ Available variables: `$value` (after value_multiplier), `$unit`
 
 **Block Cards**
 
-- Default value/content card variants with custom layout support
+- Each layout draws the main value and content only, inside `<x-block-card.shell>` (CDF 17.3)
 - See [BLOCKS.md](docs/Architecture/BLOCKS.md)
 
 **Card Streams**

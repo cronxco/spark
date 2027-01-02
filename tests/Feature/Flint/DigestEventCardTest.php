@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 /**
  * The web digest card names the digest and lists every story with its
- * sources, or every pick with its read time (design language §7.3).
+ * sources, or every pick with its read time (CDF 17.1).
  */
 class DigestEventCardTest extends TestCase
 {

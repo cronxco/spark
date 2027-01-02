@@ -68,7 +68,7 @@ if (! function_exists('format_time_for_user')) {
 
 if (! function_exists('format_relative_time')) {
     /**
-     * Spark Design System time rule: relative within a day of now
+     * The CDF time rule (9): relative within a day of now
      * ("22 minutes ago", "in 3 hours"), absolute beyond it in the user's
      * timezone ("Tue 14:05" within a week, then "12 Aug", then "12 Aug 2025").
      * Defaults to the signed-in user's timezone.

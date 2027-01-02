@@ -150,7 +150,7 @@ class ExamplePlugin extends OAuthPlugin
 
     public static function getIcon(): string
     {
-        return 'o-cube';
+        return 'fas.cube';
     }
 
     public static function getAccentColor(): string
@@ -217,7 +217,7 @@ class ExampleWebhookPlugin extends WebhookPlugin
 
     public static function getIcon(): string
     {
-        return 'o-bolt';
+        return 'fas.bolt';
     }
 
     public static function getAccentColor(): string
@@ -348,7 +348,7 @@ public static function getActionTypes(): array
 {
     return [
         'listened_to' => [
-            'icon' => 'o-play',
+            'icon' => 'fas.play',
             'display_name' => 'Listened to Track',
             'description' => 'A track that was listened to',
             'display_with_object' => true,
@@ -368,7 +368,7 @@ public static function getBlockTypes(): array
 {
     return [
         'album_art' => [
-            'icon' => 'o-photo',
+            'icon' => 'fas.image',
             'display_name' => 'Album Artwork',
             'description' => 'Album cover artwork',
             'display_with_object' => true,
@@ -388,7 +388,7 @@ public static function getObjectTypes(): array
 {
     return [
         'spotify_track' => [
-            'icon' => 'o-musical-note',
+            'icon' => 'fas.music',
             'display_name' => 'Spotify Track',
             'description' => 'A Spotify track',
             'hidden' => false,
@@ -407,6 +407,8 @@ Plugins must use one of these domains:
 - `knowledge` - Knowledge and notes
 - `online` - Online activity
 
+The domain also decides the colour of everything the plugin creates. Icons are Font Awesome Solid. Both are set out in the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md), sections 3.2 and 6.
+
 ### Spotlight Commands
 
 Plugins can provide Spotlight commands by implementing `SupportsSpotlightCommands`:
@@ -422,7 +424,7 @@ class ExamplePlugin extends OAuthPlugin implements SupportsSpotlightCommands
             'sync-now' => [
                 'title' => 'Sync Example Now',
                 'subtitle' => 'Trigger an immediate sync',
-                'icon' => 'o-arrow-path',
+                'icon' => 'fas.rotate',
                 'action' => 'dispatch_event',
                 'actionParams' => ['name' => 'sync-example', 'close' => true],
                 'priority' => 5,

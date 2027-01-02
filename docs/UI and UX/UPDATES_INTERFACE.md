@@ -4,9 +4,9 @@ A single page showing when each integration last synced, what runs next, and whi
 
 ## Overview
 
-The Updates page (`/updates`) lists every integration and task grouped by plugin. It leads with a one-line summary ("1 integration needs attention · 1 paused · 2 quiet") and opens the groups that need attention by default. Livewire polls every five seconds, so status changes appear without a reload.
+The Updates page (`/updates`) lists every integration and task grouped by plugin. It leads with a one-line summary ("1 integration needs attention, 1 paused, 2 quiet") and opens the groups that need attention by default. Livewire polls every five seconds, so status changes appear without a reload.
 
-The page follows the Spark Design System: flat groups on `base-100` with a hairline border, status chips only where someone needs to act, sentence case throughout, and times that are relative within a day and absolute (in mono) beyond it.
+The page follows the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md). Section 12.7 covers status lists.
 
 ## Status
 
@@ -47,11 +47,11 @@ Plugins that periodically re-fetch a longer window implement `App\Integrations\C
 
 ## Navigation
 
-| Access method | Value                                |
-| ------------- | ------------------------------------ |
-| URL           | `/updates`                           |
-| Sidebar       | "Updates" with cloud-arrow-down icon |
-| Route name    | `updates.index`                      |
+| Access method | Value           |
+| ------------- | --------------- |
+| URL           | `/updates`      |
+| Account menu  | "Updates"       |
+| Route name    | `updates.index` |
 
 ## Mobile
 

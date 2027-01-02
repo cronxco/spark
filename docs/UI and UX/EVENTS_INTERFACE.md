@@ -12,18 +12,12 @@ Events are automatically collected from configured integrations and displayed in
 | ------------- | ---------------------------------------------------- |
 | Timeline View | Chronological display of today's events              |
 | Search        | Filter by action, domain, service, actor, or target  |
-| Event Cards   | Visual cards with badges, flow indicators, and tags  |
+| Event Cards   | A card for each event, linking to its detail page    |
 | Detail View   | Full event information including metadata and blocks |
 
 ## Event Card Display
 
-Each event card includes:
-
-- Action and service badges
-- Actor and target with visual flow indicators
-- Timestamp and integration details
-- Value information (when available)
-- Associated tags
+Event cards follow the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md), sections 7 and 17.1.
 
 ## Event Details
 
@@ -42,7 +36,7 @@ Click any event card to view:
 ### Accessing Events
 
 1. Log into your account
-2. Click "Events" in the sidebar
+2. Choose "Day" in the menu
 3. Browse today's events in the timeline
 
 ### Searching Events

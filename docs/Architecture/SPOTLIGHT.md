@@ -413,7 +413,7 @@ Plugin commands are automatically discovered via `PluginRegistry::getSpotlightCo
 | `setTitle()`     | Primary text (required)            |
 | `setSubtitle()`  | Secondary text                     |
 | `setTypeahead()` | Text shown when item is selected   |
-| `setIcon()`      | Heroicon name                      |
+| `setIcon()`      | Font Awesome icon (`fas.` name)    |
 | `setGroup()`     | Result category                    |
 | `setPriority()`  | Higher values shown first          |
 | `setAction()`    | Action to execute on Enter         |
@@ -457,7 +457,7 @@ Plugin commands are automatically discovered via `PluginRegistry::getSpotlightCo
 **Styling Issues:**
 
 - Custom Spotlight CSS is in `resources/css/app.css`
-- Uses Spark theme variables (`--color-primary`, `--color-accent`, etc.)
+- Uses the theme variables from `@cronxco/design`
 - Dark mode automatically supported via theme system
 
 **Performance Issues:**
@@ -469,13 +469,12 @@ Plugin commands are automatically discovered via `PluginRegistry::getSpotlightCo
 
 **Icons Not Showing:**
 
-- Icons use Heroicons via Blade Heroicons
-- Icon names use format: `o-icon-name` (outline) or `s-icon-name` (solid)
-- Full list: https://heroicons.com
+- Icons are Font Awesome Solid, named `fas.icon-name`
+- Each concept has one icon, listed in section 6 of the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md)
+- Add a new icon as an enum in `app/Icons/FontAwesome` so Spotlight can draw it
 
 ## Related Documentation
 
 - [Wire Elements Pro Spotlight](https://wire-elements.dev/docs/getting-started/spotlight-component)
-- [Heroicons](https://heroicons.com)
-- [daisyUI Colors](https://daisyui.com/docs/colors/)
+- [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md)
 - [Livewire Events](https://livewire.laravel.com/docs/events)

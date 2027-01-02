@@ -104,7 +104,7 @@ class MyCustomNotification extends SparkNotification
 
     public function getIcon(): string
     {
-        return 'o-sparkles';
+        return 'fas.bell';
     }
 
     public function getColor(): string

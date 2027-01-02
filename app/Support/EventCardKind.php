@@ -7,20 +7,20 @@ namespace App\Support;
  *
  * The event counterpart of the block layout lookup: one registry, one
  * generic fallback, so adding a type means adding one entry here and the
- * matching case in iOS's `EventKind`. The design language (§6, §7, §8) is
- * the contract for glyphs and patterns.
+ * matching case in iOS's `EventKind`. The Cronx Design
+ * Framework (CDF 6, 7, 8 and 17.1) is the contract for icons and patterns.
  */
 final class EventCardKind
 {
     /**
-     * `pattern` is the hero's shape (design language §8): `ring` for a score
+     * `pattern` is the main value's shape (CDF 8): `ring` for a score
      * out of `max`, `bar` for a value drawn against the reader's 30d average,
-     * and `value` for a bare number. `format` is how the hero reads (design language §9): `score` is a bare
+     * and `value` for a bare number. `format` is how the hero reads (CDF 9): `score` is a bare
      * rounded number, `duration` is "7h 55m", `count` uses grouping
      * separators, and `display` keeps the plugin's own formatter.
      *
      * `unit` follows the hero in the display face at about 55% of its size
-     * (§4); durations carry their own units.
+     * (CDF 4); durations carry their own units.
      *
      * @var array<string, array{pattern: string, format: string, glyph: string, label: string, max?: int, unit?: string}>
      */

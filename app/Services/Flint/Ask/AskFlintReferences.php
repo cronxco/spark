@@ -26,7 +26,7 @@ class AskFlintReferences
     public function __construct(private EntityMutationService $entities) {}
 
     /**
-     * A reference shows the record's own title (design language 7.5): "F1:
+     * A reference shows the record's own title (CDF 7.5): "F1:
      * Grand Prix", not "Had event F1: Grand Prix".
      */
     public static function title(Event|EventObject|Block $entity): string

@@ -2,7 +2,7 @@
 
 {{--
     One event as a card, shaped by FlintLinkedEventCards. `layout` picks what
-    the card shows (design language §7.3):
+    the card shows (CDF 17.1):
 
     - metric: eyebrow, hero value (a ring for scores, a bar against the mean
       for durations and counts) and one comparison line.
@@ -21,7 +21,7 @@
 
     Every layout sits on its domain's tinted fill, and a card the reader has
     answered a Flint question about ends with that answer. The whole card
-    links to the event; there is no footer or menu (§7).
+    links to the event; there is no footer or menu (CDF 7.1).
 --}}
 @php
     $event = $card['event'];
@@ -300,7 +300,7 @@
                     @if ($wide)
                         <span class="font-display text-2xl font-bold tabular-nums leading-none">{{ $display }}</span>
                     @endif
-                    {{-- §7.3: a 64px ring with the number inside and a tick at 85, Oura's "excellent". --}}
+                    {{-- CDF 17.1: a 64px ring with the number inside and a tick at 85, Oura's "excellent". --}}
                     <svg viewBox="0 0 84 84" class="{{ $wide ? '' : 'mx-auto' }} h-16 w-16 {{ $domainTint }}" aria-hidden="true">
                         <circle cx="42" cy="42" r="36" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="8" />
                         <circle cx="42" cy="42" r="36" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"
@@ -311,13 +311,13 @@
                     </svg>
                 @else
                     <div @class(['flex-1' => $wide])>
-                        {{-- §4: a 24px hero with its unit at about 55%, in the same face. --}}
+                        {{-- CDF 4: a 24px hero with its unit at about 55%, in the same face. --}}
                         <span class="font-display text-2xl font-bold tabular-nums leading-none {{ $domainInk }} dark:text-primary">{{ $display }}</span>
                         @if ($layout['unit'] && $numeric !== null)
                             <span class="font-display text-[13px] font-medium text-base-content/70">{{ $layout['unit'] }}</span>
                         @endif
                         @if ($barShare !== null)
-                            {{-- §8 "against the mean": the track runs to 1.5× the 30d average, so the Avg marker sits at two thirds. --}}
+                            {{-- CDF 8, "against the mean": the track runs to 1.5× the 30d average, so the Avg marker sits at two thirds. --}}
                             <div class="relative mt-6 {{ $wide ? 'max-w-64' : '' }}">
                                 <div class="h-1.5 overflow-hidden rounded-full bg-base-content/10">
                                     <div class="h-full rounded-full {{ $domainFill }}" style="width: {{ round($barShare * 100, 1) }}%"></div>

@@ -91,6 +91,13 @@ class Navigation
      */
     private static function place(string $label, string $icon, string $route, array $active, ?string $hotkey, string $subtitle): array
     {
-        return compact('label', 'icon', 'route', 'active', 'hotkey', 'subtitle');
+        return [
+            'label' => $label,
+            'icon' => $icon,
+            'route' => $route,
+            'active' => $active,
+            'hotkey' => $hotkey,
+            'subtitle' => $subtitle,
+        ];
     }
 }

@@ -16,8 +16,7 @@ use Illuminate\Support\Str;
  *
  * Most linked events are daily metrics (sleep, readiness, steps) and keep the
  * compact metric card. One-off events get a card that says what they are
- * instead of a comparison with a baseline that doesn't fit them (design
- * language §7.3, Will, 5 Nov 2026):
+ * instead of a comparison with a baseline that doesn't fit them (CDF 17.1):
  *
  * - `journey`: a flight from a flight tracker's calendar entry (route, local
  *   times, flight time).

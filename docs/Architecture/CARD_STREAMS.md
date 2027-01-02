@@ -67,7 +67,7 @@ interface StreamCard
     // Display title
     public function getTitle(): string;
 
-    // Heroicon name (e.g., 'o-sun')
+    // Font Awesome Solid icon name (e.g., 'fas.sun')
     public function getIcon(): string;
 
     // Blade view path (e.g., 'livewire.cards.day.intro')
@@ -126,7 +126,7 @@ class MyCustomCard extends BaseCard
 
     public function getIcon(): string
     {
-        return 'o-sparkles'; // Heroicons outline icon
+        return 'fas.star'; // Font Awesome Solid icon
     }
 
     public function getViewPath(): string
@@ -191,13 +191,7 @@ Create `resources/views/livewire/cards/day/my-custom-card.blade.php`:
 </div>
 ```
 
-**Design Guidelines:**
-
-- Use full height: `h-full`
-- Center content vertically with flexbox
-- Use DaisyUI/Tailwind classes
-- Avoid custom CSS
-- Keep it simple and focused
+Fill the card with `h-full`, and follow the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md) for everything the card shows.
 
 ### 3. Register the Card
 
@@ -234,21 +228,21 @@ public static function all(): array
         'day' => new self(
             id: 'day',
             name: 'Day',
-            icon: 'o-calendar',
+            icon: 'fas.calendar',
             color: 'primary',
             description: 'Daily check-ins, stats, and reflections',
         ),
         'health' => new self(
             id: 'health',
             name: 'Health',
-            icon: 'o-heart',
+            icon: 'fas.heart',
             color: 'error',
             description: 'Deep-dive into your health data',
         ),
         'workout' => new self(
             id: 'workout',
             name: 'Workout',
-            icon: 'o-fire',
+            icon: 'fas.fire',
             color: 'warning',
             description: 'Exercise tracking and progress',
         ),
@@ -288,7 +282,7 @@ class WorkoutSummaryCard extends BaseCard
 
     public function getIcon(): string
     {
-        return 'o-fire';
+        return 'fas.fire';
     }
 
     public function getViewPath(): string
@@ -814,7 +808,7 @@ foreach ($cards as $card) {
 
 - **Keep it focused**: One clear purpose per card
 - **Make it scannable**: Users should understand in <3 seconds
-- **Use familiar patterns**: Follow existing card styles
+- **Follow the design rules**: They are in the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md)
 - **Be contextual**: Only show when relevant
 - **Respect time**: Don't show too many cards at once
 

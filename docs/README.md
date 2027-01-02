@@ -30,8 +30,8 @@ docs/
 
 ### Core Architecture
 
-| Document | Description |
-| --- | --- |
+| Document                                 | Description                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------ |
 | [ADR index](Architecture/ADRs/README.md) | Evidence-backed reconstructed decisions and open-decision register |
 
 | Document                                          | Description                                                                      |
@@ -44,16 +44,16 @@ docs/
 
 ### Core Systems
 
-| Document                                                      | Description                                                    |
-| ------------------------------------------------------------- | -------------------------------------------------------------- |
-| [INTEGRATION_PLUGINS.md](Architecture/INTEGRATION_PLUGINS.md) | Plugin architecture, base classes, and implementation patterns |
-| [JOBS.md](Architecture/JOBS.md)                               | Job system overview and base job classes                       |
-| [API/README.md](API/README.md)                                | Cross-surface capability model and parity matrix (start here)  |
-| [API/API_v1.md](API/API_v1.md)                                | General REST API (`/api/v1`) full endpoint reference           |
+| Document                                                      | Description                                                      |
+| ------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [INTEGRATION_PLUGINS.md](Architecture/INTEGRATION_PLUGINS.md) | Plugin architecture, base classes, and implementation patterns   |
+| [JOBS.md](Architecture/JOBS.md)                               | Job system overview and base job classes                         |
+| [API/README.md](API/README.md)                                | Cross-surface capability model and parity matrix (start here)    |
+| [API/API_v1.md](API/API_v1.md)                                | General REST API (`/api/v1`) full endpoint reference             |
 | [API/mobile_API.md](API/mobile_API.md)                        | iOS companion app API (`/api/v1/mobile`) full endpoint reference |
-| [API/MCP.md](API/MCP.md)                                      | Spark MCP server — tools, resources, and authorization          |
-| [MEDIA.md](Architecture/MEDIA.md)                             | Media attachment system with MD5-based deduplication           |
-| [PLAYWRIGHT.md](Architecture/PLAYWRIGHT.md)                   | Browser automation for Fetch integration                       |
+| [API/MCP.md](API/MCP.md)                                      | Spark MCP server — tools, resources, and authorization           |
+| [MEDIA.md](Architecture/MEDIA.md)                             | Media attachment system with MD5-based deduplication             |
+| [PLAYWRIGHT.md](Architecture/PLAYWRIGHT.md)                   | Browser automation for Fetch integration                         |
 
 ### Features
 
@@ -122,11 +122,11 @@ docs/
 
 ### User Interface
 
-| Document                                                   | Description                                   |
-| ---------------------------------------------------------- | --------------------------------------------- |
-| [DESIGN_LANGUAGE.md](UI%20and%20UX/DESIGN_LANGUAGE.md)     | Shared web and iOS design language: colour, type, cards, block layouts, page patterns |
-| [EVENTS_INTERFACE.md](UI%20and%20UX/EVENTS_INTERFACE.md)   | Event data model and interface                |
-| [UPDATES_INTERFACE.md](UI%20and%20UX/UPDATES_INTERFACE.md) | Integration update system                     |
+| Document                                                                                 | Description                                               |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md) | The only design rules for Spark, kept in `cronxco/design` |
+| [EVENTS_INTERFACE.md](UI%20and%20UX/EVENTS_INTERFACE.md)                                 | Event data model and interface                            |
+| [UPDATES_INTERFACE.md](UI%20and%20UX/UPDATES_INTERFACE.md)                               | Integration update system                                 |
 
 ### Guides
 
@@ -178,7 +178,7 @@ All documentation in this project follows the [DOCS_STYLE_GUIDE.md](DOCS_STYLE_G
 **For UI/UX Developers:**
 
 - Review [User Interface](#user-interface) documentation
-- Follow [DESIGN_LANGUAGE.md](UI%20and%20UX/DESIGN_LANGUAGE.md) for all UI work, including block card layouts
+- Follow the [Cronx Design Framework](https://github.com/cronxco/design/blob/main/DESIGN_LANGUAGE.md) for all UI work. Section 17 covers Spark
 
 **For Users:**
 

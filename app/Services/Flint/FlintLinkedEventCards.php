@@ -226,7 +226,7 @@ class FlintLinkedEventCards
 
     /**
      * One line against the reader's 30d baseline, in the compact card's own
-     * words (design language §7.3): "12 below 30d trend" under a ring or a
+     * words (CDF 17.1): "12 below 30d trend" under a ring or a
      * bare value, "35m above 30d avg" under a bar, which also needs the mean
      * to place its Avg marker. A reading inside the normal range is neutral:
      * the client draws a flat arrow and no colour, whatever the metric's

@@ -186,7 +186,7 @@ class DeleteIntegrationGroup extends Component
         </div>
 
         @if($progressDetails)
-            <div class="card bg-base-200">
+            <div class="card surface-card">
                 <div class="card-body">
                     <h4 class="font-semibold mb-3">Progress Details:</h4>
                 </div>
